@@ -321,8 +321,8 @@ export interface Role {
 
 export interface ProfileRole {
 	id: string;
-	profile_id: string;
-	role_id: string;
+	profile: Profile;
+	role: Role;
 }
 
 export interface ChannelRolePermission {

@@ -20,8 +20,8 @@ pub struct ListProfileRolesParams {
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct ProfileRole {
 	pub id: uuid::Uuid,
-	pub profile_id: uuid::Uuid,
-	pub role_id: uuid::Uuid,
+	pub profile: profile::Profile,
+	pub role: role::Role,
 }
 
 pub async fn create_profile_role(app: wspc::App, socket: wspc::Socket, params: wspc::Params<CreateProfileRoleParams>) -> error::Result<ProfileRole> {
@@ -42,9 +42,10 @@ pub async fn create_profile_role(app: wspc::App, socket: wspc::Socket, params: w
 		return Err(error::Error::Unauthorized);
 	}
 
-	let assignment = db::insert_profile_role(&state.db_pool, profile.id, role.id).await?;
+	let profile_role = db::insert_profile_role(&state.db_pool, profile.id, role.id).await?;
+	let role = db::get_role(&state.db_pool, profile_role.role_id).await?;
 
-	Ok(assignment.into())
+	Ok((profile_role, role, profile).into())
 }
 
 pub async fn delete_profile_role(app: wspc::App, socket: wspc::Socket, params: wspc::Params<DeleteProfileRoleParams>) -> error::Result<ProfileRole> {
@@ -55,9 +56,11 @@ pub async fn delete_profile_role(app: wspc::App, socket: wspc::Socket, params: w
 		return Err(error::Error::Unauthorized);
 	}
 
-	let assignment = db::delete_profile_role(&state.db_pool, params.profile_role_id).await?;
+	let profile_role = db::delete_profile_role(&state.db_pool, params.profile_role_id).await?;
+	let profile = db::get_profile(&state.db_pool, profile_role.profile_id).await?;
+	let role = db::get_role(&state.db_pool, profile_role.role_id).await?;
 
-	Ok(assignment.into())
+	Ok((profile_role, role, profile).into())
 }
 
 pub async fn list_profile_roles(app: wspc::App, socket: wspc::Socket, params: wspc::Params<ListProfileRolesParams>) -> error::Result<Vec<ProfileRole>> {
@@ -73,16 +76,24 @@ pub async fn list_profile_roles(app: wspc::App, socket: wspc::Socket, params: ws
 
 	let profile_roles = db::get_profile_roles(&state.db_pool, profile.id).await?;
 
-	Ok(profile_roles.into_iter().map(Into::into).collect())
+	let mut result = Vec::new();
+
+	for profile_role in profile_roles {
+		let role = db::get_role(&state.db_pool, profile_role.role_id).await?;
+
+		result.push((profile_role, role, profile.clone()).into());
+	}
+
+	Ok(result)
 }
 
-impl From<db::ProfileRole> for ProfileRole {
+impl From<(db::ProfileRole, db::Role, db::Profile)> for ProfileRole {
 	#[inline(always)]
-	fn from(value: db::ProfileRole) -> Self {
-		Self {
-			id: value.id,
-			profile_id: value.profile_id,
-			role_id: value.role_id,
-		}
+	fn from((profile_role, role, profile): (db::ProfileRole, db::Role, db::Profile)) -> Self {
+		let id = profile_role.id;
+		let role = role.into();
+		let profile = profile.into();
+
+		Self { id, role, profile }
 	}
 }
