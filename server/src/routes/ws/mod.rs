@@ -3,6 +3,7 @@ mod channel;
 mod channel_role_permission;
 mod life_cycle;
 mod message;
+mod permission;
 mod profile;
 mod profile_role;
 mod role;
@@ -50,6 +51,9 @@ pub fn router(state: &app::AppState) -> MethodRouter<app::AppState> {
 	app.on("createChannelRolePermission", channel_role_permission::create_channel_role_permission);
 	app.on("deleteChannelRolePermission", channel_role_permission::delete_channel_role_permission);
 	app.on("listChannelRolePermissions", channel_role_permission::list_channel_role_permissions);
+
+	app.on("getGlobalPermissions", permission::get_global_permissions);
+	app.on("getChannelPermissions", permission::get_channel_permissions);
 
 	route
 }

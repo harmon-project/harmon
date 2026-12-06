@@ -204,6 +204,14 @@ export class Client {
 		return await this._rpc.call("listChannelRolePermissions", channelId);
 	}
 
+	async getGlobalPermissions() {
+		return await this._rpc.call("getGlobalPermissions");
+	}
+
+	async getChannelPermissions(channelId: string) {
+		return await this._rpc.call("getChannelPermissions", channelId);
+	}
+
 	async getProfile(public_key?: string) {
 		return await this._rpc.call("getProfile", public_key);
 	}
@@ -389,6 +397,8 @@ interface ClientToServerEvents {
 	): ChannelRolePermission;
 	deleteChannelRolePermission(id: string): ChannelRolePermission;
 	listChannelRolePermissions(channelId: string): ChannelRolePermission[];
+	getGlobalPermissions(): number;
+	getChannelPermissions(channelId: string): number;
 
 	updateProfile(name: string): Profile;
 	getProfile(public_key?: string): Profile | undefined;
