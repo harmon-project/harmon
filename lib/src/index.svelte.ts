@@ -118,7 +118,7 @@ export class Client {
 		let [profile, channelList, iceServers] = await Promise.all([
 			this.getProfile(payload.public_key),
 			this.listChannels(),
-			this.getIceServers()
+			this.listIceServers()
 		]);
 
 		this._session = {
@@ -219,8 +219,8 @@ export class Client {
 		await this._rpc.call("sendWebRTCEvent", socket_id, event);
 	}
 
-	async getIceServers() {
-		return await this._rpc.call("getIceServers");
+	async listIceServers() {
+		return await this._rpc.call("listIceServers");
 	}
 
 	get url() {
@@ -394,5 +394,5 @@ interface ClientToServerEvents {
 	getProfile(public_key?: string): Profile | undefined;
 
 	sendWebRTCEvent(socketId: string, event: WebRTCEvent): void;
-	getIceServers(): RTCIceServer[];
+	listIceServers(): RTCIceServer[];
 }
