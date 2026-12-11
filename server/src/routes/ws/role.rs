@@ -23,13 +23,11 @@ pub async fn create_role(app: wspc::App, socket: wspc::Socket, params: wspc::Par
 	let state = app.get_state::<app::AppState>().unwrap();
 	let permissions = auth::get_global_permissions(&state, &socket).await?;
 
-	if !permissions.contains(permissions::GlobalPermissions::MANAGE_ROLES) {
+	if !permissions.contains(permissions::GlobalPermissions::MANAGE_ROLES | params.permissions) {
 		return Err(error::Error::Unauthorized);
 	}
 
-	let permissions = params.permissions & permissions;
-
-	let role = db::create_role(&state.db_pool, &params.name, permissions).await?;
+	let role = db::create_role(&state.db_pool, &params.name, params.permissions).await?;
 
 	Ok(role.into())
 }
@@ -42,7 +40,15 @@ pub async fn delete_role(app: wspc::App, socket: wspc::Socket, params: wspc::Par
 		return Err(error::Error::Unauthorized);
 	}
 
-	let role = db::delete_role(&state.db_pool, params.role_id).await?;
+	let mut tx = state.db_pool.begin().await?;
+
+	let role = db::delete_role(&mut *tx, params.role_id).await?;
+
+	if !permissions.contains(role.permissions) {
+		return Err(error::Error::Unauthorized);
+	}
+
+	tx.commit().await?;
 
 	Ok(role.into())
 }

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Message } from "harmon-lib";
+	import type { Client, Message } from "harmon-lib";
 	import { contextMenu, setActiveMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
 	import Markdown from "$lib/components/markdown.svelte";
 	import Profile from "$lib/components/profile.svelte";
@@ -16,13 +16,14 @@
 	import { getUserColor } from "$lib/utils";
 
 	type MessageParams = {
+		client: Client;
 		url: string;
 		message: Message;
 		onEdit?: () => void;
 		onDelete?: () => void;
 	};
 
-	const { url, message, onEdit, onDelete }: MessageParams = $props();
+	const { client, url, message, onEdit, onDelete }: MessageParams = $props();
 
 	let profilePosition = $state<{ x: number; y: number } | null>(null);
 	let userColor = $derived(getUserColor(message.profile.public_key));
@@ -176,7 +177,8 @@
 
 {#if profilePosition}
 	<Profile
-		profile={message.profile}
+		{client}
+		publicKey={message.profile.public_key}
 		color={userColor}
 		position={profilePosition}
 		onClose={() => (profilePosition = null)}

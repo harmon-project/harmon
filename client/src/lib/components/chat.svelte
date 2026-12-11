@@ -198,12 +198,13 @@
 				{#each messages as message}
 					{#if message.profile.public_key === client.profile?.public_key}
 						<Msg
+							{client}
 							{message}
 							url={client.url}
 							onDelete={() => deleteMessage(message.id)}
 						/>
 					{:else}
-						<Msg {message} url={client.url} />
+						<Msg {client} {message} url={client.url} />
 					{/if}
 				{/each}
 			</div>
