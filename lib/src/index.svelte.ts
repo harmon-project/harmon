@@ -172,7 +172,7 @@ export class Client {
 		return await this._rpc.call("listRoles");
 	}
 
-	async createRole(name: string, permissions: number) {
+	async createRole(name: string, permissions: GlobalPermission[]) {
 		return await this._rpc.call("createRole", name, permissions);
 	}
 
@@ -192,7 +192,11 @@ export class Client {
 		return await this._rpc.call("listProfileRoles", publicKey);
 	}
 
-	async createChannelRolePermission(channelId: string, roleId: string, permissions: number) {
+	async createChannelRolePermission(
+		channelId: string,
+		roleId: string,
+		permissions: ChannelPermission[]
+	) {
 		return await this._rpc.call("createChannelRolePermission", channelId, roleId, permissions);
 	}
 
@@ -274,6 +278,10 @@ export class Client {
 
 export type ChannelType = "Text" | "Voice";
 
+export type ChannelPermission = "READ_MESSAGES" | "SEND_MESSAGES";
+
+export type GlobalPermission = ChannelPermission | "MANAGE_ROLES" | "MANAGE_CHANNELS";
+
 export interface Channel {
 	id: string;
 	name: string;
@@ -324,7 +332,7 @@ export interface Profile {
 export interface Role {
 	id: string;
 	name: string;
-	permissions: number;
+	permissions: GlobalPermission[];
 }
 
 export interface ProfileRole {
@@ -337,7 +345,7 @@ export interface ChannelRolePermission {
 	id: string;
 	channel_id: string;
 	role_id: string;
-	permissions: number;
+	permissions: ChannelPermission[];
 }
 
 export interface ServerInfo {
@@ -382,7 +390,7 @@ interface ClientToServerEvents {
 	deleteChannel(channelId: string): Channel;
 	listChannels(): Channel[];
 
-	createRole(name: string, permissions: number): Role;
+	createRole(name: string, permissions: GlobalPermission[]): Role;
 	deleteRole(roleId: string): Role;
 	listRoles(): Role[];
 
@@ -393,12 +401,12 @@ interface ClientToServerEvents {
 	createChannelRolePermission(
 		channelId: string,
 		roleId: string,
-		permissions: number
+		permissions: ChannelPermission[]
 	): ChannelRolePermission;
 	deleteChannelRolePermission(id: string): ChannelRolePermission;
 	listChannelRolePermissions(channelId: string): ChannelRolePermission[];
-	getGlobalPermissions(): number;
-	getChannelPermissions(channelId: string): number;
+	getGlobalPermissions(): GlobalPermission[];
+	getChannelPermissions(channelId: string): ChannelPermission[];
 
 	updateProfile(name: string): Profile;
 	getProfile(public_key?: string): Profile | undefined;

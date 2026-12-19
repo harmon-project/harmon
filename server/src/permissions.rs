@@ -2,12 +2,12 @@ use crate::*;
 
 use uuid::Uuid;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 #[sqlx(transparent)]
 #[repr(transparent)]
 pub struct ChannelPermissions(i32);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, sqlx::Type)]
 #[sqlx(transparent)]
 #[repr(transparent)]
 pub struct GlobalPermissions(i64);
@@ -82,4 +82,88 @@ pub async fn get_channel_permissions(app: &app::AppState, public_key: crypto::Pu
 	}
 
 	Ok(permissions)
+}
+
+impl serde::Serialize for ChannelPermissions {
+	fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+		use serde::ser::SerializeSeq;
+
+		let mut seq = serializer.serialize_seq(None)?;
+
+		for (name, _) in self.iter_names() {
+			seq.serialize_element(name)?;
+		}
+
+		seq.end()
+	}
+}
+
+impl<'de> serde::Deserialize<'de> for ChannelPermissions {
+	fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+		struct ChannelPermissionsVisitor;
+
+		impl<'de> serde::de::Visitor<'de> for ChannelPermissionsVisitor {
+			type Value = ChannelPermissions;
+
+			fn expecting(&self, formatter: &mut core::fmt::Formatter) -> core::fmt::Result {
+				formatter.write_str("a list of permission names")
+			}
+
+			fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+				let mut permissions = ChannelPermissions::empty();
+
+				while let Some(name) = seq.next_element::<&str>()? {
+					let flag = ChannelPermissions::from_name(name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
+
+					permissions |= flag;
+				}
+
+				Ok(permissions)
+			}
+		}
+
+		deserializer.deserialize_seq(ChannelPermissionsVisitor)
+	}
+}
+
+impl serde::Serialize for GlobalPermissions {
+	fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+		use serde::ser::SerializeSeq;
+
+		let mut seq = serializer.serialize_seq(None)?;
+
+		for (name, _) in self.iter_names() {
+			seq.serialize_element(name)?;
+		}
+
+		seq.end()
+	}
+}
+
+impl<'de> serde::Deserialize<'de> for GlobalPermissions {
+	fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+		struct GlobalPermissionsVisitor;
+
+		impl<'de> serde::de::Visitor<'de> for GlobalPermissionsVisitor {
+			type Value = GlobalPermissions;
+
+			fn expecting(&self, formatter: &mut core::fmt::Formatter) -> core::fmt::Result {
+				formatter.write_str("a list of permission names")
+			}
+
+			fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
+				let mut permissions = GlobalPermissions::empty();
+
+				while let Some(name) = seq.next_element::<&str>()? {
+					let flag = GlobalPermissions::from_name(name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
+
+					permissions |= flag;
+				}
+
+				Ok(permissions)
+			}
+		}
+
+		deserializer.deserialize_seq(GlobalPermissionsVisitor)
+	}
 }
