@@ -6,11 +6,10 @@ use uuid::Uuid;
 use std::fmt;
 use std::ops;
 
-#[derive(Debug, Clone, Copy, serde::Serialize)]
-#[repr(u8)]
+#[derive(Debug, Clone, Copy, serde::Serialize, serde::Deserialize)]
 pub enum ChannelType {
-	Text = 0,
-	Voice = 1,
+	Text,
+	Voice,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -24,6 +23,7 @@ pub struct Channel {
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct CreateChannelParams {
 	pub name: String,
+	pub r#type: ChannelType,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -60,7 +60,8 @@ pub async fn create_channel(app: wspc::App, socket: wspc::Socket, params: wspc::
 		return Err(error::Error::Unauthorized);
 	}
 
-	let channel: Channel = db::create_channel(&state.db_pool, &params.name, db::ChannelType::Text).await?.into();
+	let channel_type = params.r#type.into();
+	let channel: Channel = db::create_channel(&state.db_pool, &params.name, channel_type).await?.into();
 
 	app.room("global").emit("channelCreated", (&channel,))?;
 
@@ -187,6 +188,16 @@ impl From<db::ChannelType> for ChannelType {
 		match value {
 			db::ChannelType::Text => Self::Text,
 			db::ChannelType::Voice => Self::Voice,
+		}
+	}
+}
+
+impl From<ChannelType> for db::ChannelType {
+	#[inline(always)]
+	fn from(value: ChannelType) -> Self {
+		match value {
+			ChannelType::Text => Self::Text,
+			ChannelType::Voice => Self::Voice,
 		}
 	}
 }

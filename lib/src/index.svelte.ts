@@ -9,6 +9,7 @@ type Session = {
 	authToken: string;
 	currentChannel?: CurrentChannel;
 	channelList: Channel[];
+	globalPermissions: GlobalPermission[];
 	profile?: Profile;
 	iceServers: RTCIceServer[];
 };
@@ -98,6 +99,26 @@ export class Client {
 		this._rpc.on("webRTCEvent", (socketId, event) => {
 			this.onWebRTCEvent?.(socketId, event);
 		});
+
+		this._rpc.on("channelCreated", (channel) => {
+			if (!this._session) return;
+
+			if (!this._session.channelList.some((c) => c.id === channel.id)) {
+				this._session.channelList.push(channel);
+			}
+		});
+
+		this._rpc.on("channelDeleted", (channel) => {
+			if (!this._session) return;
+
+			this._session.channelList = this._session.channelList.filter(
+				(c) => c.id !== channel.id
+			);
+
+			if (this._session.currentChannel?.channel.id === channel.id) {
+				this._session.currentChannel = undefined;
+			}
+		});
 	}
 
 	async getInfo() {
@@ -115,10 +136,11 @@ export class Client {
 	async auth(token: string) {
 		const payload = await this._rpc.call("auth", token);
 
-		let [profile, channelList, iceServers] = await Promise.all([
+		let [profile, channelList, iceServers, globalPermissions] = await Promise.all([
 			this.getProfile(payload.public_key),
 			this.listChannels(),
-			this.listIceServers()
+			this.listIceServers(),
+			this.getGlobalPermissions()
 		]);
 
 		this._session = {
@@ -126,6 +148,7 @@ export class Client {
 			authToken: token,
 			profile,
 			channelList,
+			globalPermissions,
 			iceServers
 		};
 
@@ -156,8 +179,8 @@ export class Client {
 		return await this._rpc.call("deleteMessage", messageId);
 	}
 
-	async createChannel(name: string) {
-		return await this._rpc.call("createChannel", name);
+	async createChannel(name: string, type: ChannelType) {
+		return await this._rpc.call("createChannel", name, type);
 	}
 
 	async deleteChannel(channelId: string) {
@@ -249,6 +272,10 @@ export class Client {
 
 	get channelList() {
 		return this._session?.channelList ?? [];
+	}
+
+	get globalPermissions() {
+		return this._session?.globalPermissions ?? [];
 	}
 
 	get currentChannel() {
@@ -371,6 +398,7 @@ interface ServerToClientEvents {
 
 	channelMemberJoined: (member: ChannelMember) => void;
 	channelMemberLeft: (member: ChannelMember) => void;
+	channelCreated(channel: Channel): void;
 	channelDeleted(channel: Channel): void;
 
 	webRTCEvent(socket_id: string, event: WebRTCEvent): void;
@@ -386,7 +414,7 @@ interface ClientToServerEvents {
 	loadMessages(beforeId?: string): Message[];
 
 	joinChannel(channelId: string): CurrentChannel;
-	createChannel(name: string): Channel;
+	createChannel(name: string, type: ChannelType): Channel;
 	deleteChannel(channelId: string): Channel;
 	listChannels(): Channel[];
 
