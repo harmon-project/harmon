@@ -54,9 +54,14 @@
 		activeMenu = menu;
 	}
 
-	export function contextMenu(node: HTMLElement, items: MenuItem[]) {
+	export function contextMenu(node: HTMLElement, menuItems: MenuItem[] | (() => MenuItem[])) {
 		const handle = (event: MouseEvent) => {
+			const items = typeof menuItems === "function" ? menuItems() : menuItems;
+
+			if (items.length === 0) return;
+
 			event.preventDefault();
+			event.stopPropagation();
 
 			const position = { x: event.clientX, y: event.clientY };
 
