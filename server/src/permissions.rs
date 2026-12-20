@@ -112,8 +112,8 @@ impl<'de> serde::Deserialize<'de> for ChannelPermissions {
 			fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
 				let mut permissions = ChannelPermissions::empty();
 
-				while let Some(name) = seq.next_element::<&str>()? {
-					let flag = ChannelPermissions::from_name(name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
+				while let Some(name) = seq.next_element::<String>()? {
+					let flag = ChannelPermissions::from_name(&name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
 
 					permissions |= flag;
 				}
@@ -154,8 +154,8 @@ impl<'de> serde::Deserialize<'de> for GlobalPermissions {
 			fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Self::Value, A::Error> {
 				let mut permissions = GlobalPermissions::empty();
 
-				while let Some(name) = seq.next_element::<&str>()? {
-					let flag = GlobalPermissions::from_name(name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
+				while let Some(name) = seq.next_element::<String>()? {
+					let flag = GlobalPermissions::from_name(&name).ok_or_else(|| serde::de::Error::custom(format!("unknown permission `{name}`")))?;
 
 					permissions |= flag;
 				}
