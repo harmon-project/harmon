@@ -6,22 +6,26 @@
 		faHashtag,
 		faMicrophone,
 		faMicrophoneSlash,
+		faPlus,
+		faTrash,
 		faVolume
 	} from "@fortawesome/free-solid-svg-icons";
 	import { uint8ArrayToZ32 } from "harmon-lib/utils";
-	import Fa from "svelte-fa";
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
 	import { contextMenu } from "./contextMenu.svelte";
+	import Fa from "svelte-fa";
 
 	const {
 		client,
 		onClickProfile,
+		onCreateChannel,
 		onStartScreenShare,
 		onStopScreenShare,
 		onSetMuted
 	}: {
 		client: Client;
 		onClickProfile: () => void;
+		onCreateChannel: () => void;
 		onStartScreenShare: () => Promise<boolean>;
 		onStopScreenShare: () => Promise<boolean>;
 		onSetMuted: (muted: boolean) => boolean;
@@ -32,6 +36,8 @@
 
 	let isScreenSharing = $state(false);
 	let isMuted = $state(false);
+
+	const manageChannels = $derived(client.globalPermissions.includes("MANAGE_CHANNELS"));
 
 	function onMuteClick() {
 		isMuted = onSetMuted(!isMuted);
@@ -44,6 +50,10 @@
 	async function selectChannel(channel: Channel) {
 		if (client.currentChannel?.channel.id === channel.id) return;
 		await client.joinChannel(channel.id);
+	}
+
+	async function onDeleteChannel(channelId: string) {
+		await client.deleteChannel(channelId);
 	}
 
 	function copyID(channel: Channel) {
@@ -63,14 +73,25 @@
 		<h3 class="text-center text-sm">{client.currentChannel?.channel.name}</h3>
 	</div>
 	<hr />
-	<div class="flex grow flex-col gap-2 p-2 text-gray-400">
+	<div
+		class="flex grow flex-col gap-2 p-2 text-gray-400"
+		use:contextMenu={() =>
+			manageChannels
+				? [{ label: "Create channel", icon: faPlus, onSelect: onCreateChannel }]
+				: []
+		}
+	>
 		{#each client.channelList as channel}
 			<button
 				class={`flex cursor-pointer items-center rounded-md p-2 hover:bg-gray-800 ${client.currentChannel?.channel.id === channel.id ? "bg-gray-800" : ""}`}
 				onclick={() => selectChannel(channel)}
-				use:contextMenu={[
-					{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) }
-				]}
+				use:contextMenu={() => manageChannels
+					? [
+						{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) },
+						{ label: "Delete channel", icon: faTrash, onSelect: () => onDeleteChannel(channel.id) }
+					]
+					: [{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) }]
+				}
 			>
 				{#if channel.type === "Text"}
 					<span class="flex items-center gap-0.5"
@@ -108,9 +129,9 @@
 				aria-label={isMuted ? "Unmute" : "Mute"}
 			>
 				{#if isMuted}
-					<Fa icon={faMicrophoneSlash} class="text-red-500"></Fa>
+					<Fa icon={faMicrophoneSlash} class="text-red-500"/>
 				{:else}
-					<Fa icon={faMicrophone}></Fa>
+					<Fa icon={faMicrophone}/>
 				{/if}
 			</button>
 			<button
@@ -118,9 +139,9 @@
 				onclick={onScreenShareClick}
 			>
 				{#if isScreenSharing}
-					<Fa icon={faChromecast} class="text-blue-500"></Fa>
+					<Fa icon={faChromecast} class="text-blue-500"/>
 				{:else}
-					<Fa icon={faChromecast}></Fa>
+					<Fa icon={faChromecast}/>
 				{/if}
 			</button>
 		{/if}

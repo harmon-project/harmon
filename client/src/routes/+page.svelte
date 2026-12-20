@@ -10,6 +10,7 @@
 	import AddServerModal from "$lib/components/addServerModal.svelte";
 	import Chat from "$lib/components/chat.svelte";
 	import ChatsPanel from "$lib/components/chatsPanel.svelte";
+	import CreateChannelModal from "$lib/components/createChannelModal.svelte";
 	import SidePanel from "$lib/components/sidePanel.svelte";
 	import EditProfile from "$lib/components/editProfile.svelte";
 	import VoiceChat from "$lib/components/voiceChat.svelte";
@@ -23,6 +24,7 @@
 	let voiceChat: VoiceChat | undefined = $state();
 
 	let showAddServerModal = $state(false);
+	let showCreateChannelModal = $state(false);
 	let isEditingProfile = $state(false);
 	let showNav = $state(false);
 
@@ -102,6 +104,18 @@
 			}}
 		/>
 	{/if}
+	{#if showCreateChannelModal}
+		<CreateChannelModal
+			onCreate={async (name, type) => {
+				await client?.createChannel(name, type);
+
+				showCreateChannelModal = false;
+			}}
+			onClose={() => {
+				showCreateChannelModal = false;
+			}}
+		/>
+	{/if}
 	{#if $servers.length == 0}
 		<div class="flex h-full w-full flex-col items-center justify-center gap-4">
 			<h1 class="text-2xl">No servers added</h1>
@@ -157,6 +171,9 @@
 					onStopScreenShare={async () => (await voiceChat?.stopScreenStream()) ?? false}
 					onClickProfile={() => {
 						isEditingProfile = true;
+					}}
+					onCreateChannel={() => {
+						showCreateChannelModal = true;
 					}}
 				/>
 			</div>
