@@ -3,6 +3,7 @@
 	import { useAuth } from "$lib/auth";
 	import { push } from "./toast.svelte";
 	import {
+		faGears,
 		faHashtag,
 		faMicrophone,
 		faMicrophoneSlash,
@@ -12,13 +13,14 @@
 	} from "@fortawesome/free-solid-svg-icons";
 	import { uint8ArrayToZ32 } from "harmon-lib/utils";
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
-	import { contextMenu } from "./contextMenu.svelte";
+	import { contextMenu, type MenuItem } from "./contextMenu.svelte";
 	import Fa from "svelte-fa";
 
 	const {
 		client,
 		onClickProfile,
 		onCreateChannel,
+		onManageServer,
 		onStartScreenShare,
 		onStopScreenShare,
 		onSetMuted
@@ -26,6 +28,7 @@
 		client: Client;
 		onClickProfile: () => void;
 		onCreateChannel: () => void;
+		onManageServer: () => void;
 		onStartScreenShare: () => Promise<boolean>;
 		onStopScreenShare: () => Promise<boolean>;
 		onSetMuted: (muted: boolean) => boolean;
@@ -38,6 +41,7 @@
 	let isMuted = $state(false);
 
 	const manageChannels = $derived(client.globalPermissions.includes("MANAGE_CHANNELS"));
+	const manageRoles = $derived(client.globalPermissions.includes("MANAGE_ROLES"));
 
 	function onMuteClick() {
 		isMuted = onSetMuted(!isMuted);
@@ -60,6 +64,40 @@
 		navigator.clipboard.writeText(channel.id);
 	}
 
+	function channelListMenuItems(): MenuItem[] {
+		const items: MenuItem[] = [];
+
+		if (manageChannels)
+			items.push({ label: "Create channel", icon: faPlus, onSelect: onCreateChannel });
+		if (manageRoles)
+			items.push({ label: "Manage server", icon: faGears, onSelect: onManageServer });
+
+		return items;
+	}
+
+	function channelMenuItems(channel: Channel): MenuItem[] {
+		const items: MenuItem[] = [{
+			label: "Copy ID",
+			icon: faHashtag,
+			onSelect: () => copyID(channel)
+		}];
+
+		if (manageChannels)
+			items.push({
+				label: "Delete channel",
+				icon: faTrash,
+				onSelect: () => onDeleteChannel(channel.id)
+			});
+		if (manageRoles)
+			items.push({
+				label: "Manage server",
+				icon: faGears,
+				onSelect: onManageServer
+			});
+
+		return items;
+	}
+
 	$effect(() => {
 		let _ = client.currentChannel;
 		isScreenSharing = false;
@@ -73,25 +111,12 @@
 		<h3 class="text-center text-sm">{client.currentChannel?.channel.name}</h3>
 	</div>
 	<hr />
-	<div
-		class="flex grow flex-col gap-2 p-2 text-gray-400"
-		use:contextMenu={() =>
-			manageChannels
-				? [{ label: "Create channel", icon: faPlus, onSelect: onCreateChannel }]
-				: []
-		}
-	>
+	<div class="flex grow flex-col gap-2 p-2 text-gray-400" use:contextMenu={channelListMenuItems}>
 		{#each client.channelList as channel}
 			<button
 				class={`flex cursor-pointer items-center rounded-md p-2 hover:bg-gray-800 ${client.currentChannel?.channel.id === channel.id ? "bg-gray-800" : ""}`}
 				onclick={() => selectChannel(channel)}
-				use:contextMenu={() => manageChannels
-					? [
-						{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) },
-						{ label: "Delete channel", icon: faTrash, onSelect: () => onDeleteChannel(channel.id) }
-					]
-					: [{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) }]
-				}
+				use:contextMenu={() => channelMenuItems(channel)}
 			>
 				{#if channel.type === "Text"}
 					<span class="flex items-center gap-0.5"
@@ -129,9 +154,9 @@
 				aria-label={isMuted ? "Unmute" : "Mute"}
 			>
 				{#if isMuted}
-					<Fa icon={faMicrophoneSlash} class="text-red-500"/>
+					<Fa icon={faMicrophoneSlash} class="text-red-500" />
 				{:else}
-					<Fa icon={faMicrophone}/>
+					<Fa icon={faMicrophone} />
 				{/if}
 			</button>
 			<button
@@ -139,9 +164,9 @@
 				onclick={onScreenShareClick}
 			>
 				{#if isScreenSharing}
-					<Fa icon={faChromecast} class="text-blue-500"/>
+					<Fa icon={faChromecast} class="text-blue-500" />
 				{:else}
-					<Fa icon={faChromecast}/>
+					<Fa icon={faChromecast} />
 				{/if}
 			</button>
 		{/if}
