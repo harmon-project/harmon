@@ -1,0 +1,44 @@
+{
+  "db_name": "SQLite",
+  "query": "\n\t\t\tUPDATE\n\t\t\t\troles\n\t\t\tSET\n\t\t\t\tname = $2,\n\t\t\t\tpermissions = $3,\n\t\t\t\tupdated_at = $4\n\t\t\tWHERE\n\t\t\t\tid = $1\n\t\t\tRETURNING\n\t\t\t\tid as \"id!: Uuid\",\n\t\t\t\tname,\n\t\t\t\tpermissions as \"permissions!: permissions::GlobalPermissions\",\n\t\t\t\tcreated_at as \"created_at!: time::OffsetDateTime\",\n\t\t\t\tupdated_at as \"updated_at!: time::OffsetDateTime\"\n\t\t",
+  "describe": {
+    "columns": [
+      {
+        "name": "id!: Uuid",
+        "ordinal": 0,
+        "type_info": "Blob"
+      },
+      {
+        "name": "name",
+        "ordinal": 1,
+        "type_info": "Text"
+      },
+      {
+        "name": "permissions!: permissions::GlobalPermissions",
+        "ordinal": 2,
+        "type_info": "Integer"
+      },
+      {
+        "name": "created_at!: time::OffsetDateTime",
+        "ordinal": 3,
+        "type_info": "Text"
+      },
+      {
+        "name": "updated_at!: time::OffsetDateTime",
+        "ordinal": 4,
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Right": 4
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "dbc4d7fe01b077dc5716ec9b3be2b38c7bc8c821a7cc10cad8f41cd78e88ff1f"
+}

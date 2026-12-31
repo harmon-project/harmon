@@ -41,6 +41,7 @@ pub fn router(state: &app::AppState) -> MethodRouter<app::AppState> {
 	app.on("listIceServers", webrtc::list_ice_servers);
 
 	app.on("createRole", role::create_role);
+	app.on("updateRole", role::update_role);
 	app.on("deleteRole", role::delete_role);
 	app.on("listRoles", role::list_roles);
 

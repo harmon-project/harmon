@@ -199,6 +199,10 @@ export class Client {
 		return await this._rpc.call("createRole", name, permissions);
 	}
 
+	async updateRole(roleId: string, name: string, permissions: GlobalPermission[]) {
+		return await this._rpc.call("updateRole", roleId, name, permissions);
+	}
+
 	async deleteRole(roleId: string) {
 		return await this._rpc.call("deleteRole", roleId);
 	}
@@ -419,6 +423,7 @@ interface ClientToServerEvents {
 	listChannels(): Channel[];
 
 	createRole(name: string, permissions: GlobalPermission[]): Role;
+	updateRole(roleId: string, name: string, permissions: GlobalPermission[]): Role;
 	deleteRole(roleId: string): Role;
 	listRoles(): Role[];
 

@@ -59,6 +59,36 @@ pub async fn create_role(pool: impl sqlx::SqliteExecutor<'_>, name: &str, permis
 	.await?)
 }
 
+pub async fn update_role(pool: impl sqlx::SqliteExecutor<'_>, role_id: Uuid, name: &str, permissions: permissions::GlobalPermissions) -> error::Result<Role> {
+	let updated_at = time::OffsetDateTime::now_utc();
+
+	Ok(sqlx::query_as!(
+		Role,
+		r#"
+			UPDATE
+				roles
+			SET
+				name = $2,
+				permissions = $3,
+				updated_at = $4
+			WHERE
+				id = $1
+			RETURNING
+				id as "id!: Uuid",
+				name,
+				permissions as "permissions!: permissions::GlobalPermissions",
+				created_at as "created_at!: time::OffsetDateTime",
+				updated_at as "updated_at!: time::OffsetDateTime"
+		"#,
+		role_id,
+		name,
+		permissions,
+		updated_at
+	)
+	.fetch_one(pool)
+	.await?)
+}
+
 pub async fn delete_role(pool: impl sqlx::SqliteExecutor<'_>, role_id: Uuid) -> error::Result<Role> {
 	Ok(sqlx::query_as!(
 		Role,

@@ -8,6 +8,13 @@ pub struct CreateRoleParams {
 }
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct UpdateRoleParams {
+	pub role_id: uuid::Uuid,
+	pub name: String,
+	pub permissions: permissions::GlobalPermissions,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct DeleteRoleParams {
 	pub role_id: uuid::Uuid,
 }
@@ -28,6 +35,25 @@ pub async fn create_role(app: wspc::App, socket: wspc::Socket, params: wspc::Par
 	}
 
 	let role = db::create_role(&state.db_pool, &params.name, params.permissions).await?;
+
+	Ok(role.into())
+}
+
+pub async fn update_role(app: wspc::App, socket: wspc::Socket, params: wspc::Params<UpdateRoleParams>) -> error::Result<role::Role> {
+	let state = app.get_state::<app::AppState>().unwrap();
+	let permissions = auth::get_global_permissions(&state, &socket).await?;
+
+	if !permissions.contains(permissions::GlobalPermissions::MANAGE_ROLES | params.permissions) {
+		return Err(error::Error::Unauthorized);
+	}
+
+	let role = db::get_role(&state.db_pool, params.role_id).await?;
+
+	if !permissions.contains(role.permissions) {
+		return Err(error::Error::Unauthorized);
+	}
+
+	let role = db::update_role(&state.db_pool, params.role_id, &params.name, params.permissions).await?;
 
 	Ok(role.into())
 }
