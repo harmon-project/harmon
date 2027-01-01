@@ -5,11 +5,11 @@ import { DNSClient } from "./pkdns.js";
 import { type WebRTCEvent } from "./webrtc.svelte.js";
 
 type Session = {
-	publicKey: Uint8Array;
 	isAdmin: boolean;
 	authToken: string;
 	currentChannel?: CurrentChannel;
 	channelList: Channel[];
+	globalPermissions: GlobalPermission[];
 	profile?: Profile;
 	iceServers: RTCIceServer[];
 };
@@ -25,6 +25,9 @@ export class Client {
 	private _serverInfo = $state<ServerInfo | undefined>();
 	private _connectionData = $state<ConnectionData | undefined>();
 
+	public readonly publicKey: Uint8Array;
+	public readonly publicKeyZ32: string;
+
 	public onConnectionReady?: () => void;
 	public onConnectionClosed?: () => void;
 	public onMessageReceived?: (message: Message) => void;
@@ -37,19 +40,22 @@ export class Client {
 
 	static async init(publicKey: Uint8Array) {
 		const dns = new DNSClient();
-		const z32PublicKey = uint8ArrayToZ32(publicKey);
-		const url = await dns.resolveUrl(z32PublicKey);
+		const publicKeyZ32 = uint8ArrayToZ32(publicKey);
+		const url = await dns.resolveUrl(publicKeyZ32);
 
 		if (!url) {
 			throw new Error("Could not resolve URL for the given public key");
 		}
 
-		return new Client(url);
+		return new Client(url, publicKey, publicKeyZ32);
 	}
 
-	private constructor(url: string) {
+	private constructor(url: string, publicKey: Uint8Array, publicKeyZ32: string) {
 		this._rpc = new JsonRPCClient(`${url}/ws`);
 		this._url = url;
+
+		this.publicKey = publicKey;
+		this.publicKeyZ32 = publicKeyZ32;
 
 		this.close = this._rpc.close.bind(this._rpc);
 
@@ -93,6 +99,26 @@ export class Client {
 		this._rpc.on("webRTCEvent", (socketId, event) => {
 			this.onWebRTCEvent?.(socketId, event);
 		});
+
+		this._rpc.on("channelCreated", (channel) => {
+			if (!this._session) return;
+
+			if (!this._session.channelList.some((c) => c.id === channel.id)) {
+				this._session.channelList.push(channel);
+			}
+		});
+
+		this._rpc.on("channelDeleted", (channel) => {
+			if (!this._session) return;
+
+			this._session.channelList = this._session.channelList.filter(
+				(c) => c.id !== channel.id
+			);
+
+			if (this._session.currentChannel?.channel.id === channel.id) {
+				this._session.currentChannel = undefined;
+			}
+		});
 	}
 
 	async getInfo() {
@@ -110,18 +136,19 @@ export class Client {
 	async auth(token: string) {
 		const payload = await this._rpc.call("auth", token);
 
-		let [profile, channelList, iceServers] = await Promise.all([
+		let [profile, channelList, iceServers, globalPermissions] = await Promise.all([
 			this.getProfile(payload.public_key),
 			this.listChannels(),
-			this.getIceServers()
+			this.listIceServers(),
+			this.getGlobalPermissions()
 		]);
 
 		this._session = {
-			publicKey: z32toUint8Array(payload.public_key),
 			isAdmin: payload.is_admin,
 			authToken: token,
 			profile,
 			channelList,
+			globalPermissions,
 			iceServers
 		};
 
@@ -152,8 +179,8 @@ export class Client {
 		return await this._rpc.call("deleteMessage", messageId);
 	}
 
-	async createChannel(name: string) {
-		return await this._rpc.call("createChannel", name);
+	async createChannel(name: string, type: ChannelType) {
+		return await this._rpc.call("createChannel", name, type);
 	}
 
 	async deleteChannel(channelId: string) {
@@ -162,6 +189,58 @@ export class Client {
 
 	async listChannels() {
 		return await this._rpc.call("listChannels");
+	}
+
+	async listRoles() {
+		return await this._rpc.call("listRoles");
+	}
+
+	async createRole(name: string, permissions: GlobalPermission[]) {
+		return await this._rpc.call("createRole", name, permissions);
+	}
+
+	async updateRole(roleId: string, name: string, permissions: GlobalPermission[]) {
+		return await this._rpc.call("updateRole", roleId, name, permissions);
+	}
+
+	async deleteRole(roleId: string) {
+		return await this._rpc.call("deleteRole", roleId);
+	}
+
+	async createProfileRole(publicKey: string, roleId: string) {
+		return await this._rpc.call("createProfileRole", publicKey, roleId);
+	}
+
+	async deleteProfileRole(profileRoleId: string) {
+		return await this._rpc.call("deleteProfileRole", profileRoleId);
+	}
+
+	async listProfileRoles(publicKey: string) {
+		return await this._rpc.call("listProfileRoles", publicKey);
+	}
+
+	async createChannelRolePermission(
+		channelId: string,
+		roleId: string,
+		permissions: ChannelPermission[]
+	) {
+		return await this._rpc.call("createChannelRolePermission", channelId, roleId, permissions);
+	}
+
+	async deleteChannelRolePermission(id: string) {
+		return await this._rpc.call("deleteChannelRolePermission", id);
+	}
+
+	async listChannelRolePermissions(channelId: string) {
+		return await this._rpc.call("listChannelRolePermissions", channelId);
+	}
+
+	async getGlobalPermissions() {
+		return await this._rpc.call("getGlobalPermissions");
+	}
+
+	async getChannelPermissions(channelId: string) {
+		return await this._rpc.call("getChannelPermissions", channelId);
 	}
 
 	async getProfile(public_key?: string) {
@@ -179,8 +258,8 @@ export class Client {
 		await this._rpc.call("sendWebRTCEvent", socket_id, event);
 	}
 
-	async getIceServers() {
-		return await this._rpc.call("getIceServers");
+	async listIceServers() {
+		return await this._rpc.call("listIceServers");
 	}
 
 	get url() {
@@ -195,12 +274,12 @@ export class Client {
 		return this._session?.isAdmin ?? false;
 	}
 
-	get publicKey() {
-		return this._session?.publicKey;
-	}
-
 	get channelList() {
 		return this._session?.channelList ?? [];
+	}
+
+	get globalPermissions() {
+		return this._session?.globalPermissions ?? [];
 	}
 
 	get currentChannel() {
@@ -229,6 +308,10 @@ export class Client {
 }
 
 export type ChannelType = "Text" | "Voice";
+
+export type ChannelPermission = "READ_MESSAGES" | "SEND_MESSAGES";
+
+export type GlobalPermission = ChannelPermission | "MANAGE_ROLES" | "MANAGE_CHANNELS";
 
 export interface Channel {
 	id: string;
@@ -277,6 +360,25 @@ export interface Profile {
 	public_key: string;
 }
 
+export interface Role {
+	id: string;
+	name: string;
+	permissions: GlobalPermission[];
+}
+
+export interface ProfileRole {
+	id: string;
+	profile: Profile;
+	role: Role;
+}
+
+export interface ChannelRolePermission {
+	id: string;
+	channel_id: string;
+	role_id: string;
+	permissions: ChannelPermission[];
+}
+
 export interface ServerInfo {
 	title: string;
 	public_key: string;
@@ -300,6 +402,7 @@ interface ServerToClientEvents {
 
 	channelMemberJoined: (member: ChannelMember) => void;
 	channelMemberLeft: (member: ChannelMember) => void;
+	channelCreated(channel: Channel): void;
 	channelDeleted(channel: Channel): void;
 
 	webRTCEvent(socket_id: string, event: WebRTCEvent): void;
@@ -310,18 +413,37 @@ interface ClientToServerEvents {
 	requestChallenge(publicKey: string): ResponseAuthChallenge;
 	confirmChallenge(token: string, signature: string): ResponseConfirmAuthChallenge;
 
-	joinChannel(channelId: string): CurrentChannel;
 	sendMessage(message: string, attachments: string[]): void;
 	deleteMessage(messageId: string): Message;
 	loadMessages(beforeId?: string): Message[];
 
-	createChannel(name: string): Channel;
+	joinChannel(channelId: string): CurrentChannel;
+	createChannel(name: string, type: ChannelType): Channel;
 	deleteChannel(channelId: string): Channel;
 	listChannels(): Channel[];
+
+	createRole(name: string, permissions: GlobalPermission[]): Role;
+	updateRole(roleId: string, name: string, permissions: GlobalPermission[]): Role;
+	deleteRole(roleId: string): Role;
+	listRoles(): Role[];
+
+	createProfileRole(publicKey: string, roleId: string): ProfileRole;
+	deleteProfileRole(profileRoleId: string): ProfileRole;
+	listProfileRoles(publicKey: string): ProfileRole[];
+
+	createChannelRolePermission(
+		channelId: string,
+		roleId: string,
+		permissions: ChannelPermission[]
+	): ChannelRolePermission;
+	deleteChannelRolePermission(id: string): ChannelRolePermission;
+	listChannelRolePermissions(channelId: string): ChannelRolePermission[];
+	getGlobalPermissions(): GlobalPermission[];
+	getChannelPermissions(channelId: string): ChannelPermission[];
 
 	updateProfile(name: string): Profile;
 	getProfile(public_key?: string): Profile | undefined;
 
 	sendWebRTCEvent(socketId: string, event: WebRTCEvent): void;
-	getIceServers(): RTCIceServer[];
+	listIceServers(): RTCIceServer[];
 }

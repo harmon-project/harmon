@@ -1,27 +1,34 @@
 <script lang="ts">
 	import type { Channel, Client } from "harmon-lib";
 	import { useAuth } from "$lib/auth";
-	import { push } from "./toast.svelte";
+	import { push } from "$lib/components/toast.svelte";
 	import {
+		faGears,
 		faHashtag,
 		faMicrophone,
 		faMicrophoneSlash,
+		faPlus,
+		faTrash,
 		faVolume
 	} from "@fortawesome/free-solid-svg-icons";
 	import { uint8ArrayToZ32 } from "harmon-lib/utils";
-	import Fa from "svelte-fa";
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
-	import { contextMenu } from "./contextMenu.svelte";
+	import { contextMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
+	import Fa from "svelte-fa";
 
 	const {
 		client,
 		onClickProfile,
+		onCreateChannel,
+		onManageServer,
 		onStartScreenShare,
 		onStopScreenShare,
 		onSetMuted
 	}: {
 		client: Client;
 		onClickProfile: () => void;
+		onCreateChannel: () => void;
+		onManageServer: () => void;
 		onStartScreenShare: () => Promise<boolean>;
 		onStopScreenShare: () => Promise<boolean>;
 		onSetMuted: (muted: boolean) => boolean;
@@ -32,6 +39,9 @@
 
 	let isScreenSharing = $state(false);
 	let isMuted = $state(false);
+
+	const manageChannels = $derived(client.globalPermissions.includes("MANAGE_CHANNELS"));
+	const manageRoles = $derived(client.globalPermissions.includes("MANAGE_ROLES"));
 
 	function onMuteClick() {
 		isMuted = onSetMuted(!isMuted);
@@ -46,8 +56,46 @@
 		await client.joinChannel(channel.id);
 	}
 
+	async function onDeleteChannel(channelId: string) {
+		await client.deleteChannel(channelId);
+	}
+
 	function copyID(channel: Channel) {
 		navigator.clipboard.writeText(channel.id);
+	}
+
+	function channelListMenuItems(): MenuItem[] {
+		const items: MenuItem[] = [];
+
+		if (manageChannels) items.push({ label: "Create channel", icon: faPlus, onSelect: onCreateChannel });
+		if (manageRoles) items.push({ label: "Manage server", icon: faGears, onSelect: onManageServer });
+
+		return items;
+	}
+
+	function channelMenuItems(channel: Channel): MenuItem[] {
+		const items: MenuItem[] = [
+			{
+				label: "Copy ID",
+				icon: faHashtag,
+				onSelect: () => copyID(channel)
+			}
+		];
+
+		if (manageChannels)
+			items.push({
+				label: "Delete channel",
+				icon: faTrash,
+				onSelect: () => onDeleteChannel(channel.id)
+			});
+		if (manageRoles)
+			items.push({
+				label: "Manage server",
+				icon: faGears,
+				onSelect: onManageServer
+			});
+
+		return items;
 	}
 
 	$effect(() => {
@@ -63,23 +111,17 @@
 		<h3 class="text-center text-sm">{client.currentChannel?.channel.name}</h3>
 	</div>
 	<hr />
-	<div class="flex grow flex-col gap-2 p-2 text-gray-400">
+	<div class="flex grow flex-col gap-2 p-2 text-gray-400" use:contextMenu={channelListMenuItems}>
 		{#each client.channelList as channel}
 			<button
 				class={`flex cursor-pointer items-center rounded-md p-2 hover:bg-gray-800 ${client.currentChannel?.channel.id === channel.id ? "bg-gray-800" : ""}`}
 				onclick={() => selectChannel(channel)}
-				use:contextMenu={[
-					{ label: "Copy ID", icon: faHashtag, onSelect: () => copyID(channel) }
-				]}
+				use:contextMenu={() => channelMenuItems(channel)}
 			>
 				{#if channel.type === "Text"}
-					<span class="flex items-center gap-0.5"
-						><Fa icon={faHashtag} /> {channel.name}</span
-					>
+					<span class="flex items-center gap-0.5"><Fa icon={faHashtag} /> {channel.name}</span>
 				{:else}
-					<span class="flex items-center gap-0.5"
-						><Fa icon={faVolume} /> {channel.name}</span
-					>
+					<span class="flex items-center gap-0.5"><Fa icon={faVolume} /> {channel.name}</span>
 				{/if}
 			</button>
 		{/each}
@@ -108,9 +150,9 @@
 				aria-label={isMuted ? "Unmute" : "Mute"}
 			>
 				{#if isMuted}
-					<Fa icon={faMicrophoneSlash} class="text-red-500"></Fa>
+					<Fa icon={faMicrophoneSlash} class="text-red-500" />
 				{:else}
-					<Fa icon={faMicrophone}></Fa>
+					<Fa icon={faMicrophone} />
 				{/if}
 			</button>
 			<button
@@ -118,9 +160,9 @@
 				onclick={onScreenShareClick}
 			>
 				{#if isScreenSharing}
-					<Fa icon={faChromecast} class="text-blue-500"></Fa>
+					<Fa icon={faChromecast} class="text-blue-500" />
 				{:else}
-					<Fa icon={faChromecast}></Fa>
+					<Fa icon={faChromecast} />
 				{/if}
 			</button>
 		{/if}

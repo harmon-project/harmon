@@ -59,8 +59,7 @@
 		switch (event.type) {
 			case "offer": {
 				const polite = localSocketId > peerId;
-				const offerCollision =
-					peer.makingOffer || peer.connection.signalingState !== "stable";
+				const offerCollision = peer.makingOffer || peer.connection.signalingState !== "stable";
 
 				peer.ignoreOffer = !polite && offerCollision;
 
@@ -233,9 +232,7 @@
 
 			for (const [_, peer] of peers) {
 				for (const track of audioStream.getTracks()) {
-					const hasSender = peer.connection
-						.getSenders()
-						.some((sender) => sender.track?.id === track.id);
+					const hasSender = peer.connection.getSenders().some((sender) => sender.track?.id === track.id);
 					if (!hasSender) {
 						peer.connection.addTrack(track, audioStream);
 					}
@@ -263,9 +260,7 @@
 
 			for (const [_, peer] of peers) {
 				for (const track of screenStream.getTracks()) {
-					const hasSender = peer.connection
-						.getSenders()
-						.some((sender) => sender.track?.id === track.id);
+					const hasSender = peer.connection.getSenders().some((sender) => sender.track?.id === track.id);
 					if (!hasSender) {
 						peer.connection.addTrack(track, screenStream);
 					}
@@ -343,9 +338,7 @@
 
 {#snippet profile(name: string)}
 	<div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl text-center">
-		<div
-			class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-500 text-lg font-semibold"
-		>
+		<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-500 text-lg font-semibold">
 			{name[0]}
 		</div>
 		<span class="text-sm font-semibold text-gray-100">{name}</span>

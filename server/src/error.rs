@@ -27,10 +27,15 @@ pub enum Error {
 	Reqwest(reqwest::Error),
 	FailedDecodeBase32,
 	InvalidLength,
+	#[response(message = "Unauthorized.", code = 1)]
 	Unauthorized,
+	#[response(message = "Channel does not exist.", code = 2)]
 	ChannelDoesNotExist,
+	#[response(message = "Profile does not exist.", code = 3)]
 	ProfileDoesNotExist,
+	#[response(message = "Not in channel.", code = 4)]
 	NotInChannel,
+	#[response(message = "Not found.", code = 5)]
 	NotFound,
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Message } from "harmon-lib";
+	import type { Client, Message } from "harmon-lib";
 	import { contextMenu, setActiveMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
 	import Markdown from "$lib/components/markdown.svelte";
 	import Profile from "$lib/components/profile.svelte";
@@ -16,13 +16,14 @@
 	import { getUserColor } from "$lib/utils";
 
 	type MessageParams = {
+		client: Client;
 		url: string;
 		message: Message;
 		onEdit?: () => void;
 		onDelete?: () => void;
 	};
 
-	const { url, message, onEdit, onDelete }: MessageParams = $props();
+	const { client, url, message, onEdit, onDelete }: MessageParams = $props();
 
 	let profilePosition = $state<{ x: number; y: number } | null>(null);
 	let userColor = $derived(getUserColor(message.profile.public_key));
@@ -85,11 +86,7 @@
 	}
 </script>
 
-<div
-	role="listitem"
-	class="group relative flex flex-row gap-1 p-2 hover:bg-gray-800"
-	use:contextMenu={menuItems}
->
+<div role="listitem" class="group relative flex flex-row gap-1 p-2 hover:bg-gray-800" use:contextMenu={menuItems}>
 	<button
 		type="button"
 		onclick={openProfile}
@@ -142,24 +139,11 @@
 						<Fa class="text-2xl" icon={faDownload} />
 					</a>
 					{#if attachment.mime_type.startsWith("audio")}
-						<audio
-							class="h-20 rounded-lg"
-							controls
-							src={`${url}/files/${attachment.id}`}
-						></audio>
+						<audio class="h-20 rounded-lg" controls src={`${url}/files/${attachment.id}`}></audio>
 					{:else if attachment.mime_type.startsWith("image")}
-						<img
-							class="h-64 rounded-lg"
-							alt={attachment.hash}
-							src={`${url}/files/${attachment.id}`}
-						/>
+						<img class="h-64 rounded-lg" alt={attachment.hash} src={`${url}/files/${attachment.id}`} />
 					{:else if attachment.mime_type.startsWith("video")}
-						<video
-							controls
-							preload="metadata"
-							class="h-64 rounded-lg"
-							src={`${url}/files/${attachment.id}`}
-						>
+						<video controls preload="metadata" class="h-64 rounded-lg" src={`${url}/files/${attachment.id}`}>
 							<track kind="captions" />
 						</video>
 					{:else}
@@ -176,7 +160,8 @@
 
 {#if profilePosition}
 	<Profile
-		profile={message.profile}
+		{client}
+		publicKey={message.profile.public_key}
 		color={userColor}
 		position={profilePosition}
 		onClose={() => (profilePosition = null)}

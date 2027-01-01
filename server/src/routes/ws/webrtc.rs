@@ -41,10 +41,6 @@ pub struct SendEventParams {
 pub async fn send_event(app: wspc::App, socket: wspc::Socket, params: wspc::Params<SendEventParams>) -> error::Result<()> {
 	let state = app.get_state::<app::AppState>().unwrap();
 
-	if !auth::is_auth(&socket) {
-		return Err(error::Error::Unauthorized);
-	}
-
 	let Some(channel_id) = socket.get_state::<channel::ChannelIdentifier>() else {
 		return Err(error::Error::NotInChannel);
 	};
@@ -60,7 +56,7 @@ pub async fn send_event(app: wspc::App, socket: wspc::Socket, params: wspc::Para
 	Ok(())
 }
 
-pub async fn get_ice_servers(app: wspc::App, socket: wspc::Socket) -> error::Result<Vec<IceServer>> {
+pub async fn list_ice_servers(app: wspc::App, socket: wspc::Socket) -> error::Result<Vec<IceServer>> {
 	let state = app.get_state::<app::AppState>().unwrap();
 
 	if !auth::is_auth(&socket) {

@@ -19,12 +19,8 @@
 	let width = $state(0);
 	let height = $state(0);
 
-	const left = $derived(
-		activeMenu ? Math.min(activeMenu.position.x, window.innerWidth - width - 8) : 0
-	);
-	const top = $derived(
-		activeMenu ? Math.min(activeMenu.position.y, window.innerHeight - height - 8) : 0
-	);
+	const left = $derived(activeMenu ? Math.min(activeMenu.position.x, window.innerWidth - width - 8) : 0);
+	const top = $derived(activeMenu ? Math.min(activeMenu.position.y, window.innerHeight - height - 8) : 0);
 
 	function onpointerdown(event: PointerEvent) {
 		if (activeMenu && !menuElement?.contains(event.target as Node)) {
@@ -54,9 +50,14 @@
 		activeMenu = menu;
 	}
 
-	export function contextMenu(node: HTMLElement, items: MenuItem[]) {
+	export function contextMenu(node: HTMLElement, menuItems: MenuItem[] | (() => MenuItem[])) {
 		const handle = (event: MouseEvent) => {
+			const items = typeof menuItems === "function" ? menuItems() : menuItems;
+
+			if (items.length === 0) return;
+
 			event.preventDefault();
+			event.stopPropagation();
 
 			const position = { x: event.clientX, y: event.clientY };
 

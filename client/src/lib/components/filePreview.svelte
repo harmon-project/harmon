@@ -20,14 +20,11 @@
 	});
 </script>
 
-<div
-	class="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-gray-950/25"
->
+<div class="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-gray-950/25">
 	{#if isImage && url}
 		<img class="h-full w-full object-cover" alt={file.name} src={url} />
 	{:else if isVideo && url}
-		<video class="h-full w-full object-cover" src={`${url}#t=0.1`} preload="metadata" muted
-		></video>
+		<video class="h-full w-full object-cover" src={`${url}#t=0.1`} preload="metadata" muted></video>
 		<div class="absolute inset-0 flex items-center justify-center">
 			<div class="flex h-8 w-8 items-center justify-center rounded-full bg-black/60">
 				<Fa icon={faPlay} />

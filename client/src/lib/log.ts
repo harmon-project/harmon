@@ -1,8 +1,6 @@
 function formatArgs(args: any[]): string {
 	return args
-		.map((arg) =>
-			typeof arg === "string" ? arg : JSON.stringify(arg, Object.getOwnPropertyNames(arg))
-		)
+		.map((arg) => (typeof arg === "string" ? arg : JSON.stringify(arg, Object.getOwnPropertyNames(arg))))
 		.join(" ");
 }
 
