@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Channel, Client } from "harmon-lib";
 	import { useAuth } from "$lib/auth";
-	import { push } from "./toast.svelte";
+	import { push } from "$lib/components/toast.svelte";
 	import {
 		faGears,
 		faHashtag,
@@ -13,7 +13,7 @@
 	} from "@fortawesome/free-solid-svg-icons";
 	import { uint8ArrayToZ32 } from "harmon-lib/utils";
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
-	import { contextMenu, type MenuItem } from "./contextMenu.svelte";
+	import { contextMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
 	import Fa from "svelte-fa";
 
 	const {
@@ -76,11 +76,13 @@
 	}
 
 	function channelMenuItems(channel: Channel): MenuItem[] {
-		const items: MenuItem[] = [{
-			label: "Copy ID",
-			icon: faHashtag,
-			onSelect: () => copyID(channel)
-		}];
+		const items: MenuItem[] = [
+			{
+				label: "Copy ID",
+				icon: faHashtag,
+				onSelect: () => copyID(channel)
+			}
+		];
 
 		if (manageChannels)
 			items.push({

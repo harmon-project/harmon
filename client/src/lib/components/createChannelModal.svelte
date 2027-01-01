@@ -63,7 +63,7 @@
 							: "border-gray-700 bg-gray-800/50 text-gray-400 hover:bg-gray-800"
 					}`}
 				>
-					<Fa icon={faHashtag}/> Text
+					<Fa icon={faHashtag} /> Text
 				</button>
 				<button
 					type="button"
@@ -74,7 +74,7 @@
 							: "border-gray-700 bg-gray-800/50 text-gray-400 hover:bg-gray-800"
 					}`}
 				>
-					<Fa icon={faVolume}/> Voice
+					<Fa icon={faVolume} /> Voice
 				</button>
 			</div>
 		</div>

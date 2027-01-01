@@ -24,7 +24,9 @@
 		{ value: "MANAGE_ROLES", label: "Manage roles" }
 	];
 
-	const permissionOptions = $derived(allPermissionOptions.filter((option) => client.globalPermissions.includes(option.value)));
+	const permissionOptions = $derived(
+		allPermissionOptions.filter((option) => client.globalPermissions.includes(option.value))
+	);
 
 	let name = $state("");
 	let permissions = $state<GlobalPermission[]>([]);
