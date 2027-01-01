@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ChannelType } from "harmon-lib";
+	import type { ChannelPermission, ChannelType } from "harmon-lib";
 	import { faClose, faHashtag, faVolume } from "@fortawesome/free-solid-svg-icons";
 	import Fa from "svelte-fa";
 
@@ -7,22 +7,35 @@
 		onCreate,
 		onClose
 	}: {
-		onCreate: (name: string, type: ChannelType) => Promise<void> | void;
+		onCreate: (name: string, type: ChannelType, permissions: ChannelPermission[]) => Promise<void> | void;
 		onClose: () => void;
 	} = $props();
 
+	const permissionOptions: { value: ChannelPermission; label: string }[] = [
+		{ value: "READ_MESSAGES", label: "Read messages" },
+		{ value: "SEND_MESSAGES", label: "Send messages" }
+	];
+
+
 	let name = $state("");
 	let type = $state<ChannelType>("Text");
+	let permissions = $state<ChannelPermission[]>([]);
 
 	const trimmedName = $derived(name.trim());
 	const canSubmit = $derived(trimmedName.length > 0);
+
+	function togglePermission(permission: ChannelPermission) {
+		permissions = permissions.includes(permission)
+			? permissions.filter((p) => p !== permission)
+			: [...permissions, permission];
+	}
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
 
 		if (!canSubmit) return;
 
-		onCreate(trimmedName, type);
+		onCreate(trimmedName, type, permissions);
 	}
 </script>
 
@@ -76,6 +89,29 @@
 				>
 					<Fa icon={faVolume} /> Voice
 				</button>
+			</div>
+		</div>
+		<div class="flex flex-col gap-2">
+			<span class="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Permissions</span>
+			<div class="flex flex-col gap-1">
+				{#each permissionOptions as option}
+					{const checked = permissions.includes(option.value)}
+					<label
+						class={`flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm transition ${
+							checked	
+								? "border-accent/60 bg-accent/10 text-ink"
+								: "border-line bg-rail text-ink-muted hover:bg-hover hover:text-ink"
+						}`}
+					>
+						<input
+							type="checkbox"
+							checked={checked}
+							onchange={() => togglePermission(option.value)}
+							class="h-4 w-4 cursor-pointer accent-accent"
+						/>
+						<span>{option.label}</span>
+					</label>
+				{/each}
 			</div>
 		</div>
 		<button
