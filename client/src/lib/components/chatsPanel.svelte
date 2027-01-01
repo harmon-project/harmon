@@ -15,11 +15,12 @@
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
 	import { contextMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
 	import { getUserColor } from "$lib/utils";
+	import Profile from "$lib/components/profile.svelte";
 	import Fa from "svelte-fa";
 
 	const {
 		client,
-		onClickProfile,
+		onEditProfile,
 		onCreateChannel,
 		onManageServer,
 		onStartScreenShare,
@@ -27,7 +28,7 @@
 		onSetMuted
 	}: {
 		client: Client;
-		onClickProfile: () => void;
+		onEditProfile?: () => void;
 		onCreateChannel: () => void;
 		onManageServer: () => void;
 		onStartScreenShare: () => Promise<boolean>;
@@ -39,8 +40,13 @@
 	const pubKey = uint8ArrayToZ32(auth?.publicKey!);
 	const userColor = $derived(getUserColor(pubKey));
 
+	let profilePosition = $state<{ x: number; y: number } | null>(null);
 	let isScreenSharing = $state(false);
 	let isMuted = $state(false);
+
+	function onProfileClick(event: MouseEvent) {
+		profilePosition = { x: event.clientX, y: event.clientY };
+	}
 
 	const manageChannels = $derived(client.globalPermissions.includes("MANAGE_CHANNELS"));
 	const manageRoles = $derived(client.globalPermissions.includes("MANAGE_ROLES"));
@@ -130,10 +136,10 @@
 			</button>
 		{/each}
 	</div>
-	<div class="flex items-center gap-2 border-t border-line px-2 py-2">
+	<div class="flex h-16 items-center gap-2 border-t border-line px-2 py-2">
 		<button
 			type="button"
-			onclick={onClickProfile}
+			onclick={onProfileClick}
 			title={client.profile?.name ?? ""}
 			class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-white transition-opacity select-none hover:opacity-80"
 			style="background-color: {userColor};"
@@ -141,7 +147,7 @@
 			{client.profile?.name?.[0] ?? "?"}
 		</button>
 		<div class="flex min-w-0 grow flex-col overflow-hidden">
-			<button type="button" class="cursor-pointer truncate text-left" onclick={onClickProfile}>
+			<button type="button" class="cursor-pointer truncate text-left" onclick={onProfileClick}>
 				<p class="truncate text-sm font-semibold text-ink">{client.profile?.name}</p>
 			</button>
 			<button
@@ -184,4 +190,17 @@
 			</button>
 		{/if}
 	</div>
+	{#if profilePosition}
+		<Profile
+			{client}
+			publicKey={pubKey}
+			color={userColor}
+			position={profilePosition}
+			onClose={() => (profilePosition = null)}
+			onEdit={() => {
+				profilePosition = null;
+				onEditProfile?.();
+			}}
+		/>
+	{/if}
 </aside>

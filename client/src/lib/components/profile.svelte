@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Client, Profile, ProfileRole } from "harmon-lib";
-	import { faPlus, faX } from "@fortawesome/free-solid-svg-icons";
+	import { faPen, faPlus, faX } from "@fortawesome/free-solid-svg-icons";
 	import { error } from "$lib/log";
 	import { onMount } from "svelte";
 	import { push } from "$lib/components/toast.svelte";
@@ -13,13 +13,15 @@
 		publicKey,
 		color,
 		position,
-		onClose
+		onClose,
+		onEdit
 	}: {
 		client: Client;
 		publicKey: string;
 		color: string;
 		position: { x: number; y: number };
 		onClose: () => void;
+		onEdit?: () => void;
 	} = $props();
 
 	let data = $state<{
@@ -29,7 +31,13 @@
 	let loading = $state(true);
 	let popup = $state<HTMLDivElement>();
 	let rolePicker = $state<HTMLDivElement>();
-	let rolePickerPosition = $state<{ x: number; y: number } | null>(null);
+	let rolePickerPosition = $state<{ left: number; top: number; bottom: number } | null>(null);
+	let width = $state(0);
+	let height = $state(0);
+
+	const isMine = $derived(publicKey === client.profile?.public_key);
+	const left = $derived(Math.min(position.x, window.innerWidth - width - 8));
+	const top = $derived(Math.min(position.y, window.innerHeight - height - 8));
 
 	const canManageRoles = $derived(client.globalPermissions.includes("MANAGE_ROLES"));
 
@@ -61,9 +69,15 @@
 		const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
 
 		rolePickerPosition = {
-			x: Math.min(rect.left, window.innerWidth - 200),
-			y: Math.min(rect.bottom + 4, window.innerHeight - 240)
+			left: rect.left,
+			top: rect.top,
+			bottom: rect.bottom
 		};
+	}
+
+	async function onRoleAdded() {
+		rolePickerPosition = null;
+		await get_data();
 	}
 
 	async function onRemoveRole(profileRole: ProfileRole) {
@@ -85,8 +99,10 @@
 
 <div
 	bind:this={popup}
+	bind:clientWidth={width}
+	bind:clientHeight={height}
 	role="dialog"
-	style="left: {position.x}px; top: {position.y}px;"
+	style="left: {left}px; top: {top}px;"
 	class="fixed z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-panel p-5 text-ink shadow-2xl shadow-black/50 outline-none"
 >
 	{#if loading}
@@ -100,6 +116,15 @@
 				{data.profile.name[0]}
 			</div>
 			<h2 class="text-lg font-bold wrap-break-word">{data.profile.name}</h2>
+			{#if isMine}
+				<button
+					type="button"
+					onclick={() => onEdit?.()}
+					class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-raised px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-hover"
+				>
+					<Fa icon={faPen} /> Edit profile
+				</button>
+			{/if}
 			<div class="flex flex-col gap-1 border-t border-line pt-3">
 				<p class="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Public key</p>
 				<p class="text-xs break-all text-ink-muted select-text">
@@ -148,8 +173,8 @@
 						{client}
 						{publicKey}
 						profileRoles={data!.roles}
-						position={rolePickerPosition}
-						onAdded={get_data}
+						anchor={rolePickerPosition}
+						onAdded={onRoleAdded}
 					/>
 				</div>
 			{/if}

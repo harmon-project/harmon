@@ -8,19 +8,24 @@
 	const {
 		client,
 		publicKey,
-		position,
+		anchor,
 		profileRoles,
 		onAdded
 	}: {
 		client: Client;
 		publicKey: string;
-		position: { x: number; y: number };
+		anchor: { left: number; top: number; bottom: number };
 		profileRoles: ProfileRole[];
 		onAdded: () => void;
 	} = $props();
 
 	let roles = $state<Role[]>([]);
 	let loading = $state(true);
+	let width = $state(0);
+	let height = $state(0);
+
+	const left = $derived(Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8)));
+	const top = $derived(anchor.bottom + 4 + height <= window.innerHeight - 8 ? anchor.bottom + 4 : Math.max(8, anchor.top - height - 4));
 
 	const availableRoles = $derived(roles.filter((r) => !profileRoles.map((p) => p.role.id).includes(r.id)));
 
@@ -51,7 +56,9 @@
 </script>
 
 <div
-	style="left: {position.x}px; top: {position.y}px;"
+	bind:clientWidth={width}
+	bind:clientHeight={height}
+	style="left: {left}px; top: {top}px;"
 	class="fixed z-50 flex max-h-56 w-48 flex-col gap-0.5 overflow-y-auto rounded-lg border border-line bg-rail p-1.5 text-ink shadow-2xl shadow-black/60"
 >
 	{#if loading}

@@ -21,9 +21,10 @@
 		message: Message;
 		onEdit?: () => void;
 		onDelete?: () => void;
+		onEditProfile?: () => void;
 	};
 
-	const { client, url, message, onEdit, onDelete }: MessageParams = $props();
+	const { client, url, message, onEdit, onDelete, onEditProfile }: MessageParams = $props();
 
 	let profilePosition = $state<{ x: number; y: number } | null>(null);
 	let userColor = $derived(getUserColor(message.profile.public_key));
@@ -172,5 +173,9 @@
 		color={userColor}
 		position={profilePosition}
 		onClose={() => (profilePosition = null)}
+		onEdit={() => {
+			profilePosition = null;
+			onEditProfile?.();
+		}}
 	/>
 {/if}

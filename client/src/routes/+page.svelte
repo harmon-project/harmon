@@ -169,7 +169,7 @@
 					onSetMuted={(muted) => voiceChat?.setMuted(muted) ?? false}
 					onStartScreenShare={async () => (await voiceChat?.startScreenStream()) ?? false}
 					onStopScreenShare={async () => (await voiceChat?.stopScreenStream()) ?? false}
-					onClickProfile={() => {
+					onEditProfile={() => {
 						isEditingProfile = true;
 					}}
 					onCreateChannel={() => {
@@ -183,7 +183,7 @@
 			{#if client.currentChannel}
 				{#key client.currentChannel}
 					{#if client.currentChannel.channel.type == "Text"}
-						<Chat {client} />
+						<Chat {client} onEditProfile={() => (isEditingProfile = true)} />
 					{:else if client.currentChannel.channel.type == "Voice"}
 						<VoiceChat bind:this={voiceChat} {client} />
 					{/if}

@@ -8,7 +8,7 @@
 	import Msg from "./message.svelte";
 	import Loading from "./loading.svelte";
 
-	let { client }: { client: Client } = $props();
+	let { client, onEditProfile }: { client: Client; onEditProfile?: () => void } = $props();
 
 	let messages = $state<Message[]>([]);
 	let messageContent = $state("");
@@ -189,7 +189,13 @@
 			<div class="flex w-full flex-col">
 				{#each messages as message}
 					{#if message.profile.public_key === client.profile?.public_key}
-						<Msg {client} {message} url={client.url} onDelete={() => deleteMessage(message.id)} />
+						<Msg
+							{client}
+							{message}
+							{onEditProfile}
+							url={client.url}
+							onDelete={() => deleteMessage(message.id)}
+						/>
 					{:else}
 						<Msg {client} {message} url={client.url} />
 					{/if}
