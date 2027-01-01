@@ -18,12 +18,14 @@ pub struct Channel {
 	pub name: String,
 	#[serde(rename = "type")]
 	pub r#type: ChannelType,
+	pub permissions: permissions::ChannelPermissions,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct CreateChannelParams {
 	pub name: String,
 	pub r#type: ChannelType,
+	pub permissions: permissions::ChannelPermissions,
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
@@ -61,7 +63,7 @@ pub async fn create_channel(app: wspc::App, socket: wspc::Socket, params: wspc::
 	}
 
 	let channel_type = params.r#type.into();
-	let channel: Channel = db::create_channel(&state.db_pool, &params.name, channel_type).await?.into();
+	let channel: Channel = db::create_channel(&state.db_pool, &params.name, channel_type, params.permissions).await?.into();
 
 	app.room("global").emit("channelCreated", (&channel,))?;
 
@@ -178,6 +180,7 @@ impl From<db::Channel> for Channel {
 			id: value.id,
 			name: value.name,
 			r#type: value.r#type.into(),
+			permissions: value.permissions,
 		}
 	}
 }

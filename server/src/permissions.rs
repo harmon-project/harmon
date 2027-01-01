@@ -73,9 +73,11 @@ pub async fn get_channel_permissions(app: &app::AppState, public_key: crypto::Pu
 		return Ok(ChannelPermissions::empty());
 	};
 
-	let mut permissions = get_global_permissions(app, public_key).await?.to_channel();
-
+	let channel = db::get_channel(&app.db_pool, channel_id).await?;
+	let global_permissions = get_global_permissions(app, public_key).await?.to_channel();
 	let role_permissions = db::get_channel_role_permissions_from_profile(&app.db_pool, channel_id, profile.id).await?;
+
+	let mut permissions = global_permissions | channel.permissions;
 
 	for role in role_permissions {
 		permissions |= role.permissions;

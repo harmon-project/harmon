@@ -179,8 +179,8 @@ export class Client {
 		return await this._rpc.call("deleteMessage", messageId);
 	}
 
-	async createChannel(name: string, type: ChannelType) {
-		return await this._rpc.call("createChannel", name, type);
+	async createChannel(name: string, type: ChannelType, permissions: ChannelPermission[]) {
+		return await this._rpc.call("createChannel", name, type, permissions);
 	}
 
 	async deleteChannel(channelId: string) {
@@ -418,7 +418,7 @@ interface ClientToServerEvents {
 	loadMessages(beforeId?: string): Message[];
 
 	joinChannel(channelId: string): CurrentChannel;
-	createChannel(name: string, type: ChannelType): Channel;
+	createChannel(name: string, type: ChannelType, permissions: ChannelPermission[]): Channel;
 	deleteChannel(channelId: string): Channel;
 	listChannels(): Channel[];
 

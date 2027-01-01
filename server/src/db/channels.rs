@@ -14,10 +14,11 @@ pub struct Channel {
 	pub id: Uuid,
 	pub name: String,
 	pub r#type: ChannelType,
+	pub permissions: permissions::ChannelPermissions,
 	pub created_at: time::OffsetDateTime,
 }
 
-pub async fn create_channel(pool: impl sqlx::SqliteExecutor<'_>, name: &str, r#type: ChannelType) -> error::Result<Channel> {
+pub async fn create_channel(pool: impl sqlx::SqliteExecutor<'_>, name: &str, r#type: ChannelType, permissions: permissions::ChannelPermissions) -> error::Result<Channel> {
 	let id = Uuid::now_v7();
 	let created_at = time::OffsetDateTime::now_utc();
 
@@ -25,18 +26,20 @@ pub async fn create_channel(pool: impl sqlx::SqliteExecutor<'_>, name: &str, r#t
 		Channel,
 		r#"
 			INSERT INTO channels
-				(id, name, type, created_at)
+				(id, name, type, permissions, created_at)
 			VALUES
-				(?, ?, ?, ?)
+				(?, ?, ?, ?, ?)
 			RETURNING
 				id as "id!: Uuid",
 				name,
 				type as "type: ChannelType",
+				permissions as "permissions!: permissions::ChannelPermissions",
 				created_at as "created_at!: time::OffsetDateTime"
 		"#,
 		id,
 		name,
 		r#type,
+		permissions,
 		created_at
 	)
 	.fetch_one(pool)
@@ -55,6 +58,7 @@ pub async fn delete_channel(pool: impl sqlx::SqliteExecutor<'_>, id: Uuid) -> er
 				id as "id!: Uuid",
 				name,
 				type as "type: ChannelType",
+				permissions as "permissions!: permissions::ChannelPermissions",
 				created_at as "created_at!: time::OffsetDateTime"
 		"#,
 		id
@@ -71,6 +75,7 @@ pub async fn get_channels(pool: impl sqlx::SqliteExecutor<'_>) -> error::Result<
 				id as "id!: Uuid",
 				name,
 				type as "type: ChannelType",
+				permissions as "permissions!: permissions::ChannelPermissions",
 				created_at as "created_at!: time::OffsetDateTime"
 			FROM 
 				channels
@@ -90,6 +95,7 @@ pub async fn get_channel(pool: impl sqlx::SqliteExecutor<'_>, id: Uuid) -> error
 				id as "id!: Uuid",
 				name,
 				type as "type: ChannelType",
+				permissions as "permissions!: permissions::ChannelPermissions",
 				created_at as "created_at!: time::OffsetDateTime"
 			FROM 
 				channels

@@ -109,7 +109,7 @@
 	{#if showCreateChannelModal}
 		<CreateChannelModal
 			onCreate={async (name, type) => {
-				await client?.createChannel(name, type);
+				await client?.createChannel(name, type, []);
 
 				showCreateChannelModal = false;
 			}}
