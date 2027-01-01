@@ -31,6 +31,7 @@ pub fn router(state: &app::AppState) -> MethodRouter<app::AppState> {
 
 	app.on("joinChannel", channel::join_channel);
 	app.on("createChannel", channel::create_channel);
+	app.on("updateChannel", channel::update_channel);
 	app.on("deleteChannel", channel::delete_channel);
 	app.on("listChannels", channel::list_channels);
 

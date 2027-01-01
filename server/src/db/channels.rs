@@ -46,6 +46,34 @@ pub async fn create_channel(pool: impl sqlx::SqliteExecutor<'_>, name: &str, r#t
 	.await?)
 }
 
+pub async fn update_channel(pool: impl sqlx::SqliteExecutor<'_>, channel_id: Uuid, name: &str, r#type: ChannelType, permissions: permissions::ChannelPermissions) -> error::Result<Channel> {
+	Ok(sqlx::query_as!(
+		Channel,
+		r#"
+			UPDATE
+				channels
+			SET
+				name = ?,
+				type = ?,
+				permissions = ?
+			WHERE
+				id = ?
+			RETURNING
+				id as "id!: Uuid",
+				name,
+				type as "type: ChannelType",
+				permissions as "permissions!: permissions::ChannelPermissions",
+				created_at as "created_at!: time::OffsetDateTime"
+		"#,
+		name,
+		r#type,
+		permissions,
+		channel_id
+	)
+	.fetch_one(pool)
+	.await?)
+}
+
 pub async fn delete_channel(pool: impl sqlx::SqliteExecutor<'_>, id: Uuid) -> error::Result<Channel> {
 	Ok(sqlx::query_as!(
 		Channel,

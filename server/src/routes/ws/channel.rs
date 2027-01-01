@@ -29,6 +29,14 @@ pub struct CreateChannelParams {
 }
 
 #[derive(Debug, Clone, serde::Deserialize)]
+pub struct UpdateChannelParams {
+	pub channel_id: uuid::Uuid,
+	pub name: String,
+	pub r#type: ChannelType,
+	pub permissions: permissions::ChannelPermissions,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
 pub struct DeleteChannelParams {
 	pub channel_id: uuid::Uuid,
 }
@@ -66,6 +74,22 @@ pub async fn create_channel(app: wspc::App, socket: wspc::Socket, params: wspc::
 	let channel: Channel = db::create_channel(&state.db_pool, &params.name, channel_type, params.permissions).await?.into();
 
 	app.room("global").emit("channelCreated", (&channel,))?;
+
+	Ok(channel)
+}
+
+pub async fn update_channel(app: wspc::App, socket: wspc::Socket, params: wspc::Params<UpdateChannelParams>) -> error::Result<Channel> {
+	let state = app.get_state::<app::AppState>().unwrap();
+	let permissions = auth::get_global_permissions(&state, &socket).await?;
+
+	if !permissions.contains(permissions::GlobalPermissions::MANAGE_CHANNELS) {
+		return Err(error::Error::Unauthorized);
+	}
+
+	let channel_type = params.r#type.into();
+	let channel: Channel = db::update_channel(&state.db_pool, params.channel_id, &params.name, channel_type, params.permissions).await?.into();
+
+	app.room("global").emit("channelUpdated", (&channel,))?;
 
 	Ok(channel)
 }

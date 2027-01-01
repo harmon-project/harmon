@@ -108,6 +108,16 @@ export class Client {
 			}
 		});
 
+		this._rpc.on("channelUpdated", (channel) => {
+			if (!this._session) return;
+
+			const index = this._session.channelList.findIndex((c) => c.id === channel.id);
+
+			if (index != -1) {
+				this._session.channelList[index] = channel;
+			}
+		});
+
 		this._rpc.on("channelDeleted", (channel) => {
 			if (!this._session) return;
 
@@ -181,6 +191,15 @@ export class Client {
 
 	async createChannel(name: string, type: ChannelType, permissions: ChannelPermission[]) {
 		return await this._rpc.call("createChannel", name, type, permissions);
+	}
+
+	async updateChannel(
+		channelId: string,
+		name: string,
+		type: ChannelType,
+		permissions: ChannelPermission[]
+	) {
+		return await this._rpc.call("updateChannel", channelId, name, type, permissions);
 	}
 
 	async deleteChannel(channelId: string) {
@@ -317,6 +336,7 @@ export interface Channel {
 	id: string;
 	name: string;
 	type: ChannelType;
+	permissions: ChannelPermission[];
 }
 
 export interface Message {
@@ -348,11 +368,6 @@ export interface AuthenticatedPayload {
 	public_key: string;
 	is_admin: boolean;
 	exp: number;
-}
-
-export interface Channel {
-	id: string;
-	name: string;
 }
 
 export interface Profile {
@@ -403,6 +418,7 @@ interface ServerToClientEvents {
 	channelMemberJoined: (member: ChannelMember) => void;
 	channelMemberLeft: (member: ChannelMember) => void;
 	channelCreated(channel: Channel): void;
+	channelUpdated(channel: Channel): void;
 	channelDeleted(channel: Channel): void;
 
 	webRTCEvent(socket_id: string, event: WebRTCEvent): void;
@@ -419,6 +435,12 @@ interface ClientToServerEvents {
 
 	joinChannel(channelId: string): CurrentChannel;
 	createChannel(name: string, type: ChannelType, permissions: ChannelPermission[]): Channel;
+	updateChannel(
+		channelId: string,
+		name: string,
+		type: ChannelType,
+		permissions: ChannelPermission[]
+	): Channel;
 	deleteChannel(channelId: string): Channel;
 	listChannels(): Channel[];
 
