@@ -25,7 +25,9 @@
 	let height = $state(0);
 
 	const left = $derived(Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8)));
-	const top = $derived(anchor.bottom + 4 + height <= window.innerHeight - 8 ? anchor.bottom + 4 : Math.max(8, anchor.top - height - 4));
+	const top = $derived(
+		anchor.bottom + 4 + height <= window.innerHeight - 8 ? anchor.bottom + 4 : Math.max(8, anchor.top - height - 4)
+	);
 
 	const availableRoles = $derived(roles.filter((r) => !profileRoles.map((p) => p.role.id).includes(r.id)));
 
