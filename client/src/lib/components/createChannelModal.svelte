@@ -16,7 +16,6 @@
 		{ value: "SEND_MESSAGES", label: "Send messages" }
 	];
 
-
 	let name = $state("");
 	let type = $state<ChannelType>("Text");
 	let permissions = $state<ChannelPermission[]>([]);
@@ -98,14 +97,14 @@
 					{const checked = permissions.includes(option.value)}
 					<label
 						class={`flex cursor-pointer items-center gap-2 rounded-md border p-2 text-sm transition ${
-							checked	
+							checked
 								? "border-accent/60 bg-accent/10 text-ink"
 								: "border-line bg-rail text-ink-muted hover:bg-hover hover:text-ink"
 						}`}
 					>
 						<input
 							type="checkbox"
-							checked={checked}
+							{checked}
 							onchange={() => togglePermission(option.value)}
 							class="h-4 w-4 cursor-pointer accent-accent"
 						/>
