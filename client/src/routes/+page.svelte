@@ -82,7 +82,7 @@
 	});
 </script>
 
-<div class="h-dvh w-screen overflow-hidden bg-gray-900 text-white">
+<div class="h-dvh w-screen overflow-hidden bg-canvas text-ink">
 	{#if isEditingProfile}
 		<EditProfile
 			onEdit={async (name) => {
@@ -123,9 +123,9 @@
 	{/if}
 	{#if $servers.length == 0}
 		<div class="flex h-full w-full flex-col items-center justify-center gap-4">
-			<h1 class="text-2xl">No servers added</h1>
+			<h1 class="text-2xl font-bold">No servers added</h1>
 			<button
-				class="cursor-pointer rounded-md bg-gray-800 p-2 text-white"
+				class="cursor-pointer rounded-lg bg-accent px-5 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover"
 				onclick={() => {
 					showAddServerModal = true;
 				}}
@@ -137,9 +137,9 @@
 		<div
 			class="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[auto_auto_minmax(0,1fr)] md:grid-rows-1"
 		>
-			<div class="flex items-center gap-3 border-b p-3 md:hidden">
+			<div class="flex items-center gap-3 border-b border-line bg-panel p-3 md:hidden">
 				<button
-					class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-gray-700"
+					class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover hover:text-ink"
 					aria-label="Open menu"
 					onclick={() => (showNav = true)}
 				>
@@ -153,7 +153,7 @@
 				<div class="fixed inset-0 z-20 bg-black/50 md:hidden" onclick={() => (showNav = false)}></div>
 			{/if}
 			<div
-				class="fixed inset-y-0 left-0 z-20 flex max-w-[85vw] bg-gray-900 transition-transform md:contents {showNav
+				class="fixed inset-y-0 left-0 z-20 flex max-w-[85vw] bg-rail transition-transform md:contents {showNav
 					? 'translate-x-0'
 					: '-translate-x-full'}"
 			>

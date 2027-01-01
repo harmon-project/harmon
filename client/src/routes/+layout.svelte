@@ -16,4 +16,6 @@
 <Toast />
 <ContextMenu />
 
-{@render children?.()}
+<div class="h-dvh w-screen bg-canvas">
+	{@render children?.()}
+</div>

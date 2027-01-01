@@ -21,21 +21,36 @@
 	}
 </script>
 
-<div class="fixed z-30 flex h-dvh w-screen items-center justify-center backdrop-blur-xs">
+<div class="fixed inset-0 z-30 flex items-center justify-center bg-black/60 backdrop-blur-sm">
 	<form
-		class="relative flex flex-col items-center justify-center gap-4 rounded-md border border-gray-800 bg-gray-900 p-4"
+		class="relative flex w-80 max-w-[90vw] flex-col items-center justify-center gap-4 rounded-xl border border-line bg-canvas p-5 shadow-2xl shadow-black/50"
 		onsubmit={submit}
 	>
 		{#if closable}
-			<button type="button" class="absolute top-4 right-4 cursor-pointer text-white" onclick={onClose}>
+			<button
+				type="button"
+				class="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+				onclick={onClose}
+				aria-label="Close"
+			>
 				<Fa icon={faClose}></Fa>
 			</button>
 		{/if}
-		<h1 class="text-lg text-white">Edit Profile</h1>
-		<div class="flex flex-col gap-2">
-			<label for="username" class="text-white">Username</label>
-			<input bind:value={name} id="username" type="text" class="rounded-md bg-gray-800 p-2 text-white" />
+		<h1 class="text-lg font-semibold text-ink">Edit Profile</h1>
+		<div class="flex w-full flex-col gap-2">
+			<label for="username" class="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Username</label>
+			<input
+				bind:value={name}
+				id="username"
+				type="text"
+				class="w-full rounded-lg bg-rail px-3 py-2 text-ink ring-1 ring-line transition outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent"
+			/>
 		</div>
-		<button type="submit" class="w-full cursor-pointer rounded-md bg-gray-800 p-2 text-white"> Save </button>
+		<button
+			type="submit"
+			class="w-full cursor-pointer rounded-lg bg-accent p-2.5 font-semibold text-white transition-colors hover:bg-accent-hover"
+		>
+			Save
+		</button>
 	</form>
 </div>

@@ -84,7 +84,7 @@
 		role="menu"
 		tabindex="-1"
 		style="left: {left}px; top: {top}px;"
-		class="fixed z-50 flex w-max max-w-[50vw] flex-col gap-0.5 rounded-md border border-gray-700 bg-gray-900 p-1 text-sm text-white shadow-lg shadow-black/50 outline-none"
+		class="fixed z-50 flex w-max max-w-[50vw] flex-col gap-0.5 rounded-lg border border-line bg-rail p-1.5 text-sm text-ink shadow-2xl shadow-black/60 outline-none"
 		bind:this={menuElement}
 		bind:clientWidth={width}
 		bind:clientHeight={height}
@@ -96,8 +96,8 @@
 				type="button"
 				role="menuitem"
 				onclick={item.onSelect}
-				class:text-red-400={item.danger}
-				class="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left transition hover:bg-white/10"
+				class:text-danger={item.danger}
+				class="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-hover"
 			>
 				{#if item.icon}
 					<Fa icon={item.icon} class="shrink-0" />

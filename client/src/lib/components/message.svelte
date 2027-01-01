@@ -86,47 +86,52 @@
 	}
 </script>
 
-<div role="listitem" class="group relative flex flex-row gap-1 p-2 hover:bg-gray-800" use:contextMenu={menuItems}>
+<div
+	role="listitem"
+	class="group relative flex flex-row gap-3 px-4 py-1.5 transition-colors hover:bg-msg-hover"
+	use:contextMenu={menuItems}
+>
 	<button
 		type="button"
 		onclick={openProfile}
-		class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full"
+		class="mt-1 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-lg font-semibold text-white transition-opacity select-none hover:opacity-80"
 		style="background-color: {userColor};"
 	>
 		{message.profile.name[0]}
 	</button>
 	<div
-		class="absolute top-1 right-8 flex items-center justify-center gap-1 rounded-md bg-gray-900 px-1 py-1 opacity-0 transition-opacity *:cursor-pointer *:rounded-sm *:p-1 *:transition group-hover:opacity-100 *:hover:bg-white/10 [&_svg]:transition-transform [&>*:hover>svg]:scale-110"
+		class="absolute top-1 right-4 z-10 flex items-center justify-center gap-0.5 rounded-md border border-line bg-panel px-0.5 py-0.5 opacity-0 shadow-md shadow-black/30 transition-opacity *:cursor-pointer *:rounded-sm *:p-1 *:transition group-hover:opacity-100 *:hover:bg-hover [&_svg]:transition-transform [&>*:hover>svg]:scale-110"
 	>
 		{#if onEdit}
-			<button>
+			<button class="text-ink-muted hover:text-ink" aria-label="Edit message">
 				<Fa icon={faPencil} />
 			</button>
 		{/if}
 		{#if onDelete}
-			<button onclick={onDelete} class="text-red-400">
+			<button onclick={onDelete} class="text-danger" aria-label="Delete message">
 				<Fa icon={faTrash} />
 			</button>
 		{/if}
-		<button onclick={openMenu}>
+		<button onclick={openMenu} class="text-ink-muted hover:text-ink" aria-label="Message actions">
 			<Fa icon={faEllipsisH} />
 		</button>
 	</div>
 	<div class="min-w-0 shrink">
-		<div class="flex gap-2">
+		<div class="flex items-baseline gap-2">
 			<button
 				type="button"
 				aria-haspopup="dialog"
 				aria-expanded={profilePosition !== null}
 				onclick={openProfile}
-				class="cursor-pointer text-left font-extrabold hover:underline"
+				class="cursor-pointer text-left font-semibold hover:underline"
+				style="color: {userColor};"
 			>
 				{message.profile.name}
 			</button>
-			<p class="text-sm text-gray-400">{formatDate(message.created_at)}</p>
+			<p class="text-xs text-ink-faint">{formatDate(message.created_at)}</p>
 		</div>
 		<Markdown content={message.content} />
-		<div class="flex flex-col items-start gap-4">
+		<div class="flex flex-col items-start gap-2">
 			{#each message.attachments as attachment}
 				<div class="group relative mt-1 flex max-h-96">
 					<a
@@ -134,9 +139,9 @@
 						href={`${url}/files/${attachment.id}`}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="absolute top-1 right-1 z-10 hidden cursor-pointer rounded-sm bg-gray-900 p-1 group-hover:flex"
+						class="absolute top-2 right-2 z-10 hidden cursor-pointer rounded-md bg-pop p-1.5 text-ink shadow-md shadow-black/40 transition-colors group-hover:flex hover:text-white"
 					>
-						<Fa class="text-2xl" icon={faDownload} />
+						<Fa class="text-lg" icon={faDownload} />
 					</a>
 					{#if attachment.mime_type.startsWith("audio")}
 						<audio class="h-20 rounded-lg" controls src={`${url}/files/${attachment.id}`}></audio>
@@ -147,9 +152,11 @@
 							<track kind="captions" />
 						</video>
 					{:else}
-						<div class="flex gap-2 rounded-lg p-2 hover:bg-gray-900">
-							<Fa class="text-5xl" icon={faFile} />
-							<p>{attachment.name}</p>
+						<div
+							class="flex items-center gap-3 rounded-lg bg-panel px-3 py-2.5 transition-colors hover:bg-hover"
+						>
+							<Fa class="text-2xl text-ink-muted" icon={faFile} />
+							<p class="text-sm text-ink">{attachment.name}</p>
 						</div>
 					{/if}
 				</div>

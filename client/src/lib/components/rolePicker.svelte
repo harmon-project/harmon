@@ -52,7 +52,7 @@
 
 <div
 	style="left: {position.x}px; top: {position.y}px;"
-	class="fixed z-50 flex max-h-56 w-48 flex-col gap-0.5 overflow-y-auto rounded-md border border-gray-700 bg-gray-900 p-1 text-white shadow-lg shadow-black/50"
+	class="fixed z-50 flex max-h-56 w-48 flex-col gap-0.5 overflow-y-auto rounded-lg border border-line bg-rail p-1.5 text-ink shadow-2xl shadow-black/60"
 >
 	{#if loading}
 		<Loading class="h-10" />
@@ -60,13 +60,13 @@
 		{#each availableRoles as role (role.id)}
 			<button
 				type="button"
-				class="flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-left text-xs transition hover:bg-white/10"
+				class="flex w-full cursor-pointer items-center rounded-md px-2 py-1.5 text-left text-xs transition-colors hover:bg-hover"
 				onclick={() => onAddRole(role)}
 			>
 				<span class="truncate">{role.name}</span>
 			</button>
 		{:else}
-			<p class="px-2 py-1 text-xs text-gray-500">No roles</p>
+			<p class="px-2 py-1 text-xs text-ink-faint">No roles</p>
 		{/each}
 	{/if}
 </div>

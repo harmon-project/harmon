@@ -2,7 +2,7 @@
 	import { faX } from "@fortawesome/free-solid-svg-icons";
 	import Fa from "svelte-fa";
 	import { SvelteMap } from "svelte/reactivity";
-	import { fade } from "svelte/transition";
+	import { fade, fly } from "svelte/transition";
 
 	interface Toast {
 		duration: number;
@@ -53,18 +53,23 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="fixed top-0 right-0 z-50 flex flex-col gap-2 p-4">
+<div class="pointer-events-none fixed top-0 right-0 z-50 flex w-96 max-w-[90vw] flex-col gap-2 p-4">
 	{#each toasts as [id, toast]}
 		<div
-			transition:fade
+			in:fly={{ x: 24, duration: 200 }}
+			out:fade={{ duration: 150 }}
 			onmouseenter={() => toastWait(id)}
 			onmouseleave={() => toastContinue(id)}
-			class="flex gap-2 rounded-sm border border-gray-600 bg-gray-800 p-2 text-white"
+			class="pointer-events-auto flex items-center gap-2 rounded-lg border border-line bg-panel p-3 text-sm text-ink shadow-xl shadow-black/40"
 		>
-			<p class="truncate">{toast.msg}</p>
-			<button onclick={() => cancel(id)} class="flex h-6 w-6 items-center justify-center rounded-sm bg-gray-600">
-				<Fa icon={faX}></Fa></button
+			<p class="grow truncate">{toast.msg}</p>
+			<button
+				onclick={() => cancel(id)}
+				class="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+				aria-label="Dismiss notification"
 			>
+				<Fa icon={faX}></Fa>
+			</button>
 		</div>
 	{/each}
 </div>

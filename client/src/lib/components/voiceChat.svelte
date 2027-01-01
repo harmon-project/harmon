@@ -330,18 +330,20 @@
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		onclick={resumeAudio}
-		class="fixed top-0 left-0 z-10 flex h-dvh w-screen cursor-pointer items-center justify-center bg-gray-900"
+		class="fixed top-0 left-0 z-10 flex h-dvh w-screen cursor-pointer items-center justify-center bg-canvas"
 	>
-		<p class="text-white">Click to enable audio</p>
+		<p class="text-ink">Click to enable audio</p>
 	</div>
 {/if}
 
 {#snippet profile(name: string)}
 	<div class="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl text-center">
-		<div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-500 text-lg font-semibold">
+		<div
+			class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-semibold text-white shadow-md shadow-black/30"
+		>
 			{name[0]}
 		</div>
-		<span class="text-sm font-semibold text-gray-100">{name}</span>
+		<span class="text-sm font-semibold text-ink">{name}</span>
 	</div>
 {/snippet}
 
@@ -353,13 +355,15 @@
 	<audio class="hidden" autoplay playsinline muted use:sink={stream}></audio>
 {/snippet}
 
-<div class="flex h-full min-h-0 w-full min-w-0 flex-col bg-gray-900">
+<div class="flex h-full min-h-0 w-full min-w-0 flex-col bg-canvas">
 	<div
 		class="grid min-h-0 flex-1 auto-rows-[minmax(14rem,1fr)] grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3 overflow-x-hidden overflow-y-auto p-4"
 	>
 		{#each members as member}
 			{@const peer = peers.get(member.socket_id)}
-			<div class="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl bg-gray-800">
+			<div
+				class="flex min-h-0 w-full flex-col overflow-hidden rounded-2xl bg-panel shadow-lg ring-1 shadow-black/20 ring-line"
+			>
 				{#if member.socket_id === client.id}
 					{#if screenStream}
 						{@render video(screenStream)}

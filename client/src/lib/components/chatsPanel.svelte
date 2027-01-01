@@ -14,6 +14,7 @@
 	import { uint8ArrayToZ32 } from "harmon-lib/utils";
 	import { faChromecast } from "@fortawesome/free-brands-svg-icons";
 	import { contextMenu, type MenuItem } from "$lib/components/contextMenu.svelte";
+	import { getUserColor } from "$lib/utils";
 	import Fa from "svelte-fa";
 
 	const {
@@ -36,6 +37,7 @@
 
 	const auth = useAuth();
 	const pubKey = uint8ArrayToZ32(auth?.publicKey!);
+	const userColor = $derived(getUserColor(pubKey));
 
 	let isScreenSharing = $state(false);
 	let isMuted = $state(false);
@@ -105,65 +107,80 @@
 	});
 </script>
 
-<aside class="flex w-60 flex-col border-r">
-	<div class="flex flex-col items-center justify-center gap-2 p-4">
-		<h1 class="text-center">{client.serverInfo?.title}</h1>
-		<h3 class="text-center text-sm">{client.currentChannel?.channel.name}</h3>
+<aside class="flex w-60 shrink-0 flex-col border-r border-line bg-panel">
+	<div class="flex flex-col items-center justify-center gap-0.5 border-b border-line px-4 py-3 shadow-sm shadow-black/20">
+		<h1 class="w-full truncate text-center font-semibold text-ink">{client.serverInfo?.title}</h1>
+		<h3 class="w-full truncate text-center text-xs text-ink-muted">{client.currentChannel?.channel.name}</h3>
 	</div>
-	<hr />
-	<div class="flex grow flex-col gap-2 p-2 text-gray-400" use:contextMenu={channelListMenuItems}>
+	<div class="flex grow flex-col gap-0.5 overflow-y-auto p-2 text-ink-muted" use:contextMenu={channelListMenuItems}>
 		{#each client.channelList as channel}
 			<button
-				class={`flex cursor-pointer items-center rounded-md p-2 hover:bg-gray-800 ${client.currentChannel?.channel.id === channel.id ? "bg-gray-800" : ""}`}
+				class={`flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
+					client.currentChannel?.channel.id === channel.id ? "bg-hover text-ink" : "hover:bg-hover hover:text-ink"
+				}`}
 				onclick={() => selectChannel(channel)}
 				use:contextMenu={() => channelMenuItems(channel)}
 			>
 				{#if channel.type === "Text"}
-					<span class="flex items-center gap-0.5"><Fa icon={faHashtag} /> {channel.name}</span>
+					<Fa icon={faHashtag} class="shrink-0 opacity-60" />
 				{:else}
-					<span class="flex items-center gap-0.5"><Fa icon={faVolume} /> {channel.name}</span>
+					<Fa icon={faVolume} class="shrink-0 opacity-60" />
 				{/if}
+				<span class="truncate">{channel.name}</span>
 			</button>
 		{/each}
 	</div>
-	<hr />
-	<div class="flex h-20 w-full flex-row items-center justify-center gap-1 p-2">
-		<div class="flex w-full flex-col overflow-hidden">
-			<button class="cursor-pointer truncate" onclick={onClickProfile}>
-				<p class="text-lg">{client.profile?.name}</p>
+	<div class="flex items-center gap-2 border-t border-line px-2 py-2">
+		<button
+			type="button"
+			onclick={onClickProfile}
+			title={client.profile?.name ?? ""}
+			class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm font-semibold text-white transition-opacity select-none hover:opacity-80"
+			style="background-color: {userColor};"
+		>
+			{client.profile?.name?.[0] ?? "?"}
+		</button>
+		<div class="flex min-w-0 grow flex-col overflow-hidden">
+			<button type="button" class="cursor-pointer truncate text-left" onclick={onClickProfile}>
+				<p class="truncate text-sm font-semibold text-ink">{client.profile?.name}</p>
 			</button>
 			<button
-				class="cursor-pointer truncate"
+				type="button"
+				class="cursor-pointer truncate text-left"
 				onclick={() => {
 					navigator.clipboard.writeText(pubKey);
 					push("PublicKey copied to clipboard");
 				}}
 			>
-				<p class="truncate text-xs">{pubKey}</p>
+				<p class="truncate text-xs text-ink-faint transition-colors hover:text-ink-muted">{pubKey}</p>
 			</button>
 		</div>
 		{#if client.currentChannel?.channel.type == "Voice"}
 			<button
-				class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-gray-700"
+				class={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors ${
+					isMuted ? "bg-danger/20 text-danger hover:bg-danger/30" : "text-ink-muted hover:bg-hover hover:text-ink"
+				}`}
 				onclick={onMuteClick}
 				title={isMuted ? "Unmute" : "Mute"}
 				aria-label={isMuted ? "Unmute" : "Mute"}
 			>
 				{#if isMuted}
-					<Fa icon={faMicrophoneSlash} class="text-red-500" />
+					<Fa icon={faMicrophoneSlash} />
 				{:else}
 					<Fa icon={faMicrophone} />
 				{/if}
 			</button>
 			<button
-				class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md hover:bg-gray-700"
+				class={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors ${
+					isScreenSharing
+						? "bg-accent/20 text-accent hover:bg-accent/30"
+						: "text-ink-muted hover:bg-hover hover:text-ink"
+				}`}
 				onclick={onScreenShareClick}
+				title={isScreenSharing ? "Stop screen" : "Share screen"}
+				aria-label={isScreenSharing ? "Stop screen" : "Share screen"}
 			>
-				{#if isScreenSharing}
-					<Fa icon={faChromecast} class="text-blue-500" />
-				{:else}
-					<Fa icon={faChromecast} />
-				{/if}
+				<Fa icon={faChromecast} />
 			</button>
 		{/if}
 	</div>

@@ -2,7 +2,7 @@
 	import { onMount, tick } from "svelte";
 	import { Client, type Message } from "harmon-lib";
 	import Fa from "svelte-fa";
-	import { faTrash, faUpload } from "@fortawesome/free-solid-svg-icons";
+	import { faPaperPlane, faTrash, faUpload } from "@fortawesome/free-solid-svg-icons";
 	import { postFiles } from "harmon-lib/http";
 	import FilePreview from "./filePreview.svelte";
 	import Msg from "./message.svelte";
@@ -178,14 +178,14 @@
 >
 	{#if isDraggingFiles && !isSendingMessage}
 		<div
-			class="pointer-events-none absolute inset-2 z-10 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-blue-500 bg-gray-900/90"
+			class="pointer-events-none absolute inset-2 z-10 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-accent bg-canvas/90"
 		>
-			<Fa class="text-4xl text-blue-500" icon={faUpload} />
+			<Fa class="text-4xl text-accent" icon={faUpload} />
 			<p>Drop files to attach them</p>
 		</div>
 	{/if}
 	<div class="flex h-full w-full overflow-y-auto">
-		<div bind:this={scrollContainer} onscroll={onScroll} class="flex h-full w-full overflow-y-auto font-mono">
+		<div bind:this={scrollContainer} onscroll={onScroll} class="flex h-full w-full overflow-y-auto">
 			<div class="flex w-full flex-col">
 				{#each messages as message}
 					{#if message.profile.public_key === client.profile?.public_key}
@@ -198,23 +198,23 @@
 		</div>
 	</div>
 	{#if isSendingMessage}
-		<hr />
+		<hr class="border-line" />
 		<div class="flex h-20 w-full shrink-0 items-center justify-center">
 			<Loading />
 		</div>
 	{:else}
 		{#if messageFiles.length > 0}
-			<hr />
+			<hr class="border-line" />
 			<div class="flex shrink-0 flex-row gap-2 overflow-x-auto overflow-y-hidden p-2">
 				{#each messageFiles as file, i (file)}
 					<div class="group relative shrink-0" title={file.name}>
 						<FilePreview {file} />
 						<div
-							class="absolute top-1 right-1 flex items-center justify-center rounded-md bg-gray-900 p-1 opacity-0 transition-opacity *:cursor-pointer *:rounded-sm *:p-1 *:transition group-focus-within:opacity-100 group-hover:opacity-100 *:hover:bg-white/10 [&_svg]:transition-transform [&>*:hover>svg]:scale-110 [@media(hover:none)]:opacity-100"
+							class="absolute top-1 right-1 flex items-center justify-center rounded-md bg-pop p-1 opacity-0 transition-opacity *:cursor-pointer *:rounded-sm *:p-1 *:transition group-focus-within:opacity-100 group-hover:opacity-100 *:hover:bg-white/10 [&_svg]:transition-transform [&>*:hover>svg]:scale-110 [@media(hover:none)]:opacity-100"
 						>
 							<button
 								type="button"
-								class="text-red-400"
+								class="text-danger"
 								aria-label={`Remove ${file.name}`}
 								onclick={() => removeFile(i)}
 							>
@@ -224,20 +224,24 @@
 					</div>
 				{/each}
 			</div>
-			<hr />
+			<hr class="border-line" />
 		{:else}
-			<hr />
+			<hr class="border-line" />
 		{/if}
 		<form
-			class="flex h-20 w-full shrink-0 flex-col items-center justify-center gap-2 p-2"
+			class="flex w-full shrink-0 flex-col items-center justify-center gap-2 px-4 pt-1 pb-4"
 			onsubmit={(e) => {
 				e.preventDefault();
 				sendMessage();
 			}}
 		>
-			<div class="flex w-full flex-row items-center">
-				<label class="flex h-10 w-10 cursor-pointer items-center justify-center" for="file-upload">
-					<Fa class="text-2xl" icon={faUpload}></Fa>
+			<div class="flex w-full flex-row items-center gap-2">
+				<label
+					class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-hover hover:text-ink"
+					for="file-upload"
+					title="Attach files"
+				>
+					<Fa class="text-xl" icon={faUpload}></Fa>
 					<input onchange={onFileInputChange} class="hidden" type="file" id="file-upload" multiple />
 				</label>
 				<textarea
@@ -249,8 +253,16 @@
 							sendMessage();
 						}
 					}}
-					class="w-full rounded-md border border-inherit bg-inherit p-1.5"></textarea>
-				<button type="submit" class="cursor-pointer text-3xl">▶️</button>
+					placeholder={`Message #${client.currentChannel?.channel.name ?? ""}`}
+					class="h-11 w-full resize-none rounded-lg bg-raised px-3 py-3 text-sm text-ink transition outline-none placeholder:text-ink-faint focus:ring-2 focus:ring-accent/50"
+				></textarea>
+				<button
+					type="submit"
+					aria-label="Send message"
+					class="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-accent text-white transition-colors hover:bg-accent-hover"
+				>
+					<Fa class="text-xl" icon={faPaperPlane} />
+				</button>
 			</div>
 		</form>
 	{/if}

@@ -72,15 +72,15 @@
 	}
 </script>
 
-<div class="fixed inset-0 z-40 flex items-center justify-center backdrop-blur-xs">
+<div class="fixed inset-0 z-40 flex items-center justify-center bg-black/60 backdrop-blur-sm">
 	<div
-		class="flex h-[70dvh] max-h-[85dvh] w-160 max-w-[90vw] flex-col overflow-hidden rounded-md border border-gray-800 bg-gray-900"
+		class="flex h-[70dvh] max-h-[85dvh] w-160 max-w-[90vw] flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/50"
 	>
-		<div class="relative border-b border-gray-800 p-4">
-			<h1 class="text-center text-lg text-white">Server Settings</h1>
+		<div class="relative border-b border-line p-4">
+			<h1 class="text-center text-lg font-semibold text-ink">Server Settings</h1>
 			<button
 				type="button"
-				class="absolute top-4 right-4 cursor-pointer text-white"
+				class="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-hover hover:text-ink"
 				onclick={onClose}
 				aria-label="Close"
 			>
@@ -88,14 +88,12 @@
 			</button>
 		</div>
 		<div class="flex min-h-0 grow">
-			<aside class="flex w-44 shrink-0 flex-col gap-1 border-r border-gray-800 p-2">
+			<aside class="flex w-44 shrink-0 flex-col gap-1 border-r border-line p-2">
 				<button
 					type="button"
 					onclick={() => (activeCategory = "roles")}
-					class={`cursor-pointer rounded-md px-2 py-1.5 text-left text-sm ${
-						activeCategory === "roles"
-							? "bg-gray-800 text-white"
-							: "text-gray-400 hover:bg-gray-800/50 hover:text-white"
+					class={`cursor-pointer rounded-md px-2 py-1.5 text-left text-sm transition-colors ${
+						activeCategory === "roles" ? "bg-hover text-ink" : "text-ink-muted hover:bg-hover/50 hover:text-ink"
 					}`}
 				>
 					Roles
@@ -104,11 +102,11 @@
 			{#if activeCategory === "roles"}
 				<main class="flex min-w-0 grow flex-col gap-2 p-4">
 					<div class="flex items-center justify-between">
-						<h2 class="text-white">Roles</h2>
+						<h2 class="font-semibold text-ink">Roles</h2>
 						<button
 							type="button"
 							onclick={openAddRole}
-							class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-700 hover:text-white"
+							class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover hover:text-ink"
 							title="Add role"
 							aria-label="Add role"
 						>
@@ -117,11 +115,11 @@
 					</div>
 					<div class="flex min-h-0 grow flex-col gap-1 overflow-y-auto">
 						{#each roles as role (role.id)}
-							<div class="flex items-center gap-2 rounded-md p-1.5 hover:bg-gray-800/50">
-								<span class="min-w-0 grow truncate text-white">{role.name}</span>
+							<div class="flex items-center gap-2 rounded-md p-1.5 transition-colors hover:bg-hover/50">
+								<span class="min-w-0 grow truncate text-ink">{role.name}</span>
 								<button
 									type="button"
-									class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-700 hover:text-white"
+									class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover hover:text-ink"
 									onclick={() => openEditRole(role)}
 									title="Edit role"
 									aria-label="Edit role"
@@ -130,7 +128,7 @@
 								</button>
 								<button
 									type="button"
-									class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-700 hover:text-red-400"
+									class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-hover hover:text-danger"
 									onclick={() => onDeleteRole(role)}
 									title="Delete role"
 									aria-label="Delete role"
@@ -139,7 +137,7 @@
 								</button>
 							</div>
 						{:else}
-							<p class="p-2 text-sm text-gray-500">No roles</p>
+							<p class="p-2 text-sm text-ink-faint">No roles</p>
 						{/each}
 					</div>
 				</main>

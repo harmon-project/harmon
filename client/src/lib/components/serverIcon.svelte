@@ -7,12 +7,13 @@
 	import Fa from "svelte-fa";
 
 	type ServerIconProps = {
+		active?: boolean;
 		onClick: () => void;
 		onRemove: () => void;
 		publicKey: string;
 	};
 
-	const { onClick, onRemove, publicKey }: ServerIconProps = $props();
+	const { active = false, onClick, onRemove, publicKey }: ServerIconProps = $props();
 
 	const menuItems: MenuItem[] = $derived([
 		{ label: "Copy PublicKey", icon: faHashtag, onSelect: copyPublicKey },
@@ -42,39 +43,54 @@
 
 {#await data}
 	<button
-		class="group relative flex h-12 w-12 cursor-pointer flex-col items-center justify-center rounded-xl bg-zinc-600"
+		class="group relative flex h-12 w-12 cursor-pointer flex-col items-center justify-center rounded-xl bg-raised shadow-sm shadow-black/20 transition-transform hover:scale-105"
 		onclick={onClick}
 		use:contextMenu={menuItems}
 	>
+		<span
+			class="absolute top-1/2 -left-2 w-1 -translate-y-1/2 rounded-r-full bg-ink transition-all duration-200 {active
+				? 'h-8'
+				: 'h-0 group-hover:h-5'}"
+		></span>
 		<Loading />
 		<div
-			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-slate-700 p-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-pop px-2 py-1 text-sm whitespace-nowrap opacity-0 shadow-lg shadow-black/40 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
 		>
 			<p>Loading...</p>
 		</div>
 	</button>
 {:then { data, url }}
 	<button
-		class="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl"
+		class="group relative flex h-12 w-12 cursor-pointer flex-col items-center justify-center rounded-xl transition-transform hover:scale-105"
 		onclick={onClick}
 		use:contextMenu={menuItems}
 	>
-		<img src={`${url}/icon`} alt="icon" class="h-12 w-12 rounded-xl" />
+		<span
+			class="absolute top-1/2 -left-2 w-1 -translate-y-1/2 rounded-r-full bg-ink transition-all duration-200 {active
+				? 'h-8'
+				: 'h-0 group-hover:h-5'}"
+		></span>
+		<img src={`${url}/icon`} alt="icon" class="h-12 w-12 rounded-xl object-cover shadow-sm shadow-black/20" />
 		<div
-			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-slate-700 p-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-pop px-2 py-1 text-sm whitespace-nowrap opacity-0 shadow-lg shadow-black/40 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
 		>
 			<p>{data.title}</p>
 		</div>
 	</button>
 {:catch error}
 	<button
-		class="group relative flex h-12 w-12 cursor-pointer flex-col items-center justify-center rounded-xl bg-zinc-600"
+		class="group relative flex h-12 w-12 cursor-pointer flex-col items-center justify-center rounded-xl bg-raised text-ink-muted shadow-sm shadow-black/20 transition-transform hover:scale-105"
 		onclick={onClick}
 		use:contextMenu={menuItems}
 	>
+		<span
+			class="absolute top-1/2 -left-2 w-1 -translate-y-1/2 rounded-r-full bg-ink transition-all duration-200 {active
+				? 'h-8'
+				: 'h-0 group-hover:h-5'}"
+		></span>
 		<Fa icon={faTriangleExclamation} />
 		<div
-			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-slate-700 p-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
+			class="pointer-events-none absolute left-full ml-2 flex translate-x-2 items-center justify-center rounded-md bg-pop px-2 py-1 text-sm whitespace-nowrap opacity-0 shadow-lg shadow-black/40 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
 		>
 			<p>{error.message}</p>
 		</div>

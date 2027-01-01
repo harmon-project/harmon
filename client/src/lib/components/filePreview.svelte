@@ -20,7 +20,7 @@
 	});
 </script>
 
-<div class="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-gray-950/25">
+<div class="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl bg-rail ring-1 ring-line">
 	{#if isImage && url}
 		<img class="h-full w-full object-cover" alt={file.name} src={url} />
 	{:else if isVideo && url}

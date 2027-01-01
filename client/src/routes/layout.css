@@ -1,2 +1,25 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+@theme {
+	--font-sans: "gg sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+
+	--color-rail: #1e1f22;
+	--color-panel: #2b2d31;
+	--color-canvas: #313338;
+	--color-raised: #383a40;
+	--color-hover: #3f4248;
+	--color-msg-hover: #2e3035;
+	--color-line: #26282c;
+	--color-pop: #111214;
+
+	--color-accent: #5865f2;
+	--color-accent-hover: #4752c4;
+	--color-success: #3ba55d;
+	--color-success-hover: #248046;
+	--color-danger: #ed4245;
+
+	--color-ink: #dbdee1;
+	--color-ink-muted: #949ba4;
+	--color-ink-faint: #6d6f78;
+}

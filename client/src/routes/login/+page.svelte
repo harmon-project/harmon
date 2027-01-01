@@ -17,26 +17,31 @@
 	}
 </script>
 
-<div class="flex h-dvh w-screen items-center justify-center bg-gray-900 text-white">
-	<div>
-		<h1 class="mb-4 text-center text-2xl font-bold">Login</h1>
-		<div class="flex max-w-md flex-col gap-4">
+<div class="flex h-dvh w-screen items-center justify-center bg-canvas p-4 text-ink">
+	<div class="flex w-full max-w-md flex-col gap-6 rounded-2xl border border-line bg-panel p-8 shadow-2xl shadow-black/40">
+		<div class="text-center">
+			<h1 class="text-2xl font-bold">Login</h1>
+			<p class="mt-1 text-sm text-ink-muted">Enter your 12-word recovery phrase</p>
+		</div>
+		<div class="flex flex-col gap-3">
 			<InputWords {words} {wordlist} />
-			<input
+			<button
 				type="button"
-				value="Generate"
 				onclick={() => {
 					words = generateMnemonic();
 				}}
-				class="cursor-pointer rounded bg-green-600 px-4 py-2 font-bold text-white hover:bg-green-700"
-			/>
-			<input
-				onclick={onSubmit}
+				class="cursor-pointer rounded-lg bg-raised px-4 py-2.5 font-semibold text-ink transition-colors hover:bg-hover"
+			>
+				Generate
+			</button>
+			<button
 				type="button"
-				value="Login"
+				onclick={onSubmit}
 				disabled={words.length < listSize}
-				class="cursor-pointer rounded bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-			/>
+				class="cursor-pointer rounded-lg bg-accent px-4 py-2.5 font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40"
+			>
+				Login
+			</button>
 		</div>
 	</div>
 </div>

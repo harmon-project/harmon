@@ -87,7 +87,7 @@
 	bind:this={popup}
 	role="dialog"
 	style="left: {position.x}px; top: {position.y}px;"
-	class="fixed z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-y-auto rounded-md border border-gray-700 bg-gray-900 p-4 text-white shadow-lg shadow-black/50 outline-none"
+	class="fixed z-50 flex max-h-[calc(100dvh-1rem)] w-72 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-panel p-5 text-ink shadow-2xl shadow-black/50 outline-none"
 >
 	{#if loading}
 		<Loading />
@@ -99,24 +99,24 @@
 			>
 				{data.profile.name[0]}
 			</div>
-			<h2 class="text-lg font-extrabold wrap-break-word">{data.profile.name}</h2>
-			<div class="flex flex-col gap-1 border-t border-gray-700 pt-3">
-				<p class="text-xs text-gray-400">Public key</p>
-				<p class="text-xs break-all text-gray-300 select-text">
+			<h2 class="text-lg font-bold wrap-break-word">{data.profile.name}</h2>
+			<div class="flex flex-col gap-1 border-t border-line pt-3">
+				<p class="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Public key</p>
+				<p class="text-xs break-all text-ink-muted select-text">
 					{data.profile.public_key}
 				</p>
 			</div>
-			<div class="flex flex-col gap-2 border-t border-gray-700 pt-3">
-				<p class="text-xs text-gray-400">Roles</p>
+			<div class="flex flex-col gap-2 border-t border-line pt-3">
+				<p class="text-[11px] font-semibold tracking-wide text-ink-faint uppercase">Roles</p>
 				<div class="flex flex-wrap items-center gap-1.5">
 					{#if data.roles.length > 0}
 						{#each data.roles as profileRole (profileRole.id)}
-							<span class="flex items-center gap-1 rounded bg-gray-800 py-1 pr-1 pl-2 text-xs text-gray-200">
+							<span class="flex items-center gap-1 rounded-md bg-hover py-1 pr-1 pl-2 text-xs text-ink">
 								{profileRole.role.name}
 								{#if canManageRoles}
 									<button
 										type="button"
-										class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-sm text-gray-400 transition hover:bg-gray-700 hover:text-white"
+										class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-sm text-ink-muted transition hover:bg-canvas hover:text-ink"
 										onclick={() => onRemoveRole(profileRole)}
 										title="Remove role"
 										aria-label="Remove role"
@@ -127,12 +127,12 @@
 							</span>
 						{/each}
 					{:else}
-						<span class="text-xs text-gray-500">No roles</span>
+						<span class="text-xs text-ink-faint">No roles</span>
 					{/if}
 					{#if canManageRoles}
 						<button
 							type="button"
-							class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-gray-400 transition hover:bg-gray-700 hover:text-white"
+							class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-sm text-ink-muted transition hover:bg-canvas hover:text-ink"
 							onclick={onRolePickerClick}
 							title="Add role"
 							aria-label="Add role"
@@ -154,7 +154,7 @@
 				</div>
 			{/if}
 		{:else}
-			<p class="text-xs text-gray-500">Profile not found.</p>
+			<p class="text-xs text-ink-faint">Profile not found.</p>
 		{/if}
 	{/if}
 </div>
