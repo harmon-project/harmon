@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Client, Profile, ProfileRole } from "harmon-lib";
-	import { faPlus } from "@fortawesome/free-solid-svg-icons";
+	import { faPlus, faX } from "@fortawesome/free-solid-svg-icons";
 	import { error } from "$lib/log";
 	import { onMount } from "svelte";
 	import { push } from "$lib/components/toast.svelte";
@@ -66,6 +66,16 @@
 		};
 	}
 
+	async function onRemoveRole(profileRole: ProfileRole) {
+		try {
+			await client.deleteProfileRole(profileRole.id);
+			await get_data();
+		} catch (err) {
+			error(err);
+			push("Failed to remove role");
+		}
+	}
+
 	onMount(() => {
 		get_data();
 	});
@@ -100,9 +110,20 @@
 				<p class="text-xs text-gray-400">Roles</p>
 				<div class="flex flex-wrap items-center gap-1.5">
 					{#if data.roles.length > 0}
-						{#each data.roles as profileRole}
-							<span class="rounded bg-gray-800 px-2 py-1 text-xs text-gray-200">
+						{#each data.roles as profileRole (profileRole.id)}
+							<span class="flex items-center gap-1 rounded bg-gray-800 py-1 pr-1 pl-2 text-xs text-gray-200">
 								{profileRole.role.name}
+								{#if canManageRoles}
+									<button
+										type="button"
+										class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-sm text-gray-400 transition hover:bg-gray-700 hover:text-white"
+										onclick={() => onRemoveRole(profileRole)}
+										title="Remove role"
+										aria-label="Remove role"
+									>
+										<Fa icon={faX} />
+									</button>
+								{/if}
 							</span>
 						{/each}
 					{:else}
