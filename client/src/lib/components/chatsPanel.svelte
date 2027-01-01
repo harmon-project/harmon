@@ -67,10 +67,8 @@
 	function channelListMenuItems(): MenuItem[] {
 		const items: MenuItem[] = [];
 
-		if (manageChannels)
-			items.push({ label: "Create channel", icon: faPlus, onSelect: onCreateChannel });
-		if (manageRoles)
-			items.push({ label: "Manage server", icon: faGears, onSelect: onManageServer });
+		if (manageChannels) items.push({ label: "Create channel", icon: faPlus, onSelect: onCreateChannel });
+		if (manageRoles) items.push({ label: "Manage server", icon: faGears, onSelect: onManageServer });
 
 		return items;
 	}
@@ -121,13 +119,9 @@
 				use:contextMenu={() => channelMenuItems(channel)}
 			>
 				{#if channel.type === "Text"}
-					<span class="flex items-center gap-0.5"
-						><Fa icon={faHashtag} /> {channel.name}</span
-					>
+					<span class="flex items-center gap-0.5"><Fa icon={faHashtag} /> {channel.name}</span>
 				{:else}
-					<span class="flex items-center gap-0.5"
-						><Fa icon={faVolume} /> {channel.name}</span
-					>
+					<span class="flex items-center gap-0.5"><Fa icon={faVolume} /> {channel.name}</span>
 				{/if}
 			</button>
 		{/each}

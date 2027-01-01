@@ -27,26 +27,15 @@
 		onsubmit={submit}
 	>
 		{#if closable}
-			<button
-				type="button"
-				class="absolute top-4 right-4 cursor-pointer text-white"
-				onclick={onClose}
-			>
+			<button type="button" class="absolute top-4 right-4 cursor-pointer text-white" onclick={onClose}>
 				<Fa icon={faClose}></Fa>
 			</button>
 		{/if}
 		<h1 class="text-lg text-white">Edit Profile</h1>
 		<div class="flex flex-col gap-2">
 			<label for="username" class="text-white">Username</label>
-			<input
-				bind:value={name}
-				id="username"
-				type="text"
-				class="rounded-md bg-gray-800 p-2 text-white"
-			/>
+			<input bind:value={name} id="username" type="text" class="rounded-md bg-gray-800 p-2 text-white" />
 		</div>
-		<button type="submit" class="w-full cursor-pointer rounded-md bg-gray-800 p-2 text-white">
-			Save
-		</button>
+		<button type="submit" class="w-full cursor-pointer rounded-md bg-gray-800 p-2 text-white"> Save </button>
 	</form>
 </div>

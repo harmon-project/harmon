@@ -31,12 +31,7 @@
 		class="relative flex w-80 max-w-[90vw] flex-col gap-4 rounded-md border border-gray-800 bg-gray-900 p-4"
 		onsubmit={submit}
 	>
-		<button
-			type="button"
-			class="absolute top-4 right-4 cursor-pointer text-white"
-			onclick={onClose}
-			aria-label="Close"
-		>
+		<button type="button" class="absolute top-4 right-4 cursor-pointer text-white" onclick={onClose} aria-label="Close">
 			<Fa icon={faClose} />
 		</button>
 		<h1 class="text-lg text-white">Create Channel</h1>

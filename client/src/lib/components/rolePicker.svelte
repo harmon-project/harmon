@@ -22,9 +22,7 @@
 	let roles = $state<Role[]>([]);
 	let loading = $state(true);
 
-	const availableRoles = $derived(
-		roles.filter((r) => !profileRoles.map((p) => p.role.id).includes(r.id))
-	);
+	const availableRoles = $derived(roles.filter((r) => !profileRoles.map((p) => p.role.id).includes(r.id)));
 
 	async function loadRoles() {
 		try {

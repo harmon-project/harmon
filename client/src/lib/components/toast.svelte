@@ -62,10 +62,7 @@
 			class="flex gap-2 rounded-sm border border-gray-600 bg-gray-800 p-2 text-white"
 		>
 			<p class="truncate">{toast.msg}</p>
-			<button
-				onclick={() => cancel(id)}
-				class="flex h-6 w-6 items-center justify-center rounded-sm bg-gray-600"
-			>
+			<button onclick={() => cancel(id)} class="flex h-6 w-6 items-center justify-center rounded-sm bg-gray-600">
 				<Fa icon={faX}></Fa></button
 			>
 		</div>

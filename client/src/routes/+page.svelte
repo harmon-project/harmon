@@ -145,17 +145,12 @@
 				>
 					☰
 				</button>
-				<span class="truncate"
-					>{client.currentChannel?.channel.name ?? client.serverInfo?.title}</span
-				>
+				<span class="truncate">{client.currentChannel?.channel.name ?? client.serverInfo?.title}</span>
 			</div>
 			{#if showNav}
 				<!-- svelte-ignore a11y_click_events_have_key_events -->
 				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<div
-					class="fixed inset-0 z-20 bg-black/50 md:hidden"
-					onclick={() => (showNav = false)}
-				></div>
+				<div class="fixed inset-0 z-20 bg-black/50 md:hidden" onclick={() => (showNav = false)}></div>
 			{/if}
 			<div
 				class="fixed inset-y-0 left-0 z-20 flex max-w-[85vw] bg-gray-900 transition-transform md:contents {showNav

@@ -86,11 +86,7 @@
 	}
 </script>
 
-<div
-	role="listitem"
-	class="group relative flex flex-row gap-1 p-2 hover:bg-gray-800"
-	use:contextMenu={menuItems}
->
+<div role="listitem" class="group relative flex flex-row gap-1 p-2 hover:bg-gray-800" use:contextMenu={menuItems}>
 	<button
 		type="button"
 		onclick={openProfile}
@@ -143,24 +139,11 @@
 						<Fa class="text-2xl" icon={faDownload} />
 					</a>
 					{#if attachment.mime_type.startsWith("audio")}
-						<audio
-							class="h-20 rounded-lg"
-							controls
-							src={`${url}/files/${attachment.id}`}
-						></audio>
+						<audio class="h-20 rounded-lg" controls src={`${url}/files/${attachment.id}`}></audio>
 					{:else if attachment.mime_type.startsWith("image")}
-						<img
-							class="h-64 rounded-lg"
-							alt={attachment.hash}
-							src={`${url}/files/${attachment.id}`}
-						/>
+						<img class="h-64 rounded-lg" alt={attachment.hash} src={`${url}/files/${attachment.id}`} />
 					{:else if attachment.mime_type.startsWith("video")}
-						<video
-							controls
-							preload="metadata"
-							class="h-64 rounded-lg"
-							src={`${url}/files/${attachment.id}`}
-						>
+						<video controls preload="metadata" class="h-64 rounded-lg" src={`${url}/files/${attachment.id}`}>
 							<track kind="captions" />
 						</video>
 					{:else}

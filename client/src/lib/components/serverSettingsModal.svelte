@@ -117,9 +117,7 @@
 					</div>
 					<div class="flex min-h-0 grow flex-col gap-1 overflow-y-auto">
 						{#each roles as role (role.id)}
-							<div
-								class="flex items-center gap-2 rounded-md p-1.5 hover:bg-gray-800/50"
-							>
+							<div class="flex items-center gap-2 rounded-md p-1.5 hover:bg-gray-800/50">
 								<span class="min-w-0 grow truncate text-white">{role.name}</span>
 								<button
 									type="button"
@@ -151,10 +149,5 @@
 </div>
 
 {#if showRoleModal}
-	<RoleModal
-		{client}
-		role={editingRole}
-		onSubmit={onRoleSubmit}
-		onClose={() => (showRoleModal = false)}
-	/>
+	<RoleModal {client} role={editingRole} onSubmit={onRoleSubmit} onClose={() => (showRoleModal = false)} />
 {/if}

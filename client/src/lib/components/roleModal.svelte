@@ -56,12 +56,7 @@
 		class="relative flex w-80 max-w-[90vw] flex-col gap-4 rounded-md border border-gray-800 bg-gray-900 p-4"
 		onsubmit={submit}
 	>
-		<button
-			type="button"
-			class="absolute top-4 right-4 cursor-pointer text-white"
-			onclick={onClose}
-			aria-label="Close"
-		>
+		<button type="button" class="absolute top-4 right-4 cursor-pointer text-white" onclick={onClose} aria-label="Close">
 			<Fa icon={faClose} />
 		</button>
 		<div class="flex flex-col gap-2">
@@ -79,9 +74,7 @@
 			<span class="text-white">Permissions</span>
 			<div class="flex flex-col gap-1">
 				{#each permissionOptions as option}
-					<label
-						class="flex cursor-pointer items-center gap-2 rounded-md p-1.5 hover:bg-gray-800"
-					>
+					<label class="flex cursor-pointer items-center gap-2 rounded-md p-1.5 hover:bg-gray-800">
 						<input
 							type="checkbox"
 							checked={permissions.includes(option.value)}

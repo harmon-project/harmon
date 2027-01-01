@@ -127,8 +127,7 @@
 
 			await tick();
 
-			scrollContainer.scrollTop =
-				scrollContainer.scrollHeight - previousScrollHeight + previousScrollTop;
+			scrollContainer.scrollTop = scrollContainer.scrollHeight - previousScrollHeight + previousScrollTop;
 		} else {
 			messages = [...msgs, ...messages];
 		}
@@ -166,10 +165,7 @@
 	});
 </script>
 
-<svelte:window
-	ondragover={(e) => isFileDrag(e) && e.preventDefault()}
-	ondrop={(e) => isFileDrag(e) && e.preventDefault()}
-/>
+<svelte:window ondragover={(e) => isFileDrag(e) && e.preventDefault()} ondrop={(e) => isFileDrag(e) && e.preventDefault()} />
 
 <div
 	role="region"
@@ -189,20 +185,11 @@
 		</div>
 	{/if}
 	<div class="flex h-full w-full overflow-y-auto">
-		<div
-			bind:this={scrollContainer}
-			onscroll={onScroll}
-			class="flex h-full w-full overflow-y-auto font-mono"
-		>
+		<div bind:this={scrollContainer} onscroll={onScroll} class="flex h-full w-full overflow-y-auto font-mono">
 			<div class="flex w-full flex-col">
 				{#each messages as message}
 					{#if message.profile.public_key === client.profile?.public_key}
-						<Msg
-							{client}
-							{message}
-							url={client.url}
-							onDelete={() => deleteMessage(message.id)}
-						/>
+						<Msg {client} {message} url={client.url} onDelete={() => deleteMessage(message.id)} />
 					{:else}
 						<Msg {client} {message} url={client.url} />
 					{/if}
@@ -249,18 +236,9 @@
 			}}
 		>
 			<div class="flex w-full flex-row items-center">
-				<label
-					class="flex h-10 w-10 cursor-pointer items-center justify-center"
-					for="file-upload"
-				>
+				<label class="flex h-10 w-10 cursor-pointer items-center justify-center" for="file-upload">
 					<Fa class="text-2xl" icon={faUpload}></Fa>
-					<input
-						onchange={onFileInputChange}
-						class="hidden"
-						type="file"
-						id="file-upload"
-						multiple
-					/>
+					<input onchange={onFileInputChange} class="hidden" type="file" id="file-upload" multiple />
 				</label>
 				<textarea
 					bind:value={messageContent}
